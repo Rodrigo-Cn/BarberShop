@@ -1,0 +1,110 @@
+from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from werkzeug.security import generate_password_hash, check_password_hash
+from app.database import db
+from app.users.models import User
+
+auth_bp = Blueprint("auth", __name__)
+
+@auth_bp.route("/", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        login_value = request.form["username"]
+        password = request.form["password"]
+
+        user = User.query.filter(
+            (User.username == login_value) | (User.email == login_value)
+        ).first()
+
+        if not user or not check_password_hash(user.password, password):
+            flash("Usuário ou senha inválidos")
+            return redirect(url_for("auth.login"))
+
+        session["user_id"] = user.id
+        session["user_type"] = user.type
+        session["username"] = user.username
+
+        if user.type == "barber":
+            return redirect(url_for("schedulings.index"))
+
+        return redirect(url_for("users.index"))
+
+    return render_template("login.html")
+
+
+# ================= CADASTRO CLIENTE =================
+@auth_bp.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form["username"]
+        name = request.form["name"]
+        email = request.form["email"]
+        password = request.form["password"]
+        phone = request.form.get("phone")
+        cpf = request.form.get("cpf")
+
+        if User.query.filter(
+            (User.username == username) | (User.email == email)
+        ).first():
+            flash("Usuário ou email já cadastrados")
+            return redirect(url_for("auth.register"))
+
+        user = User(
+            username=username,
+            name=name,
+            email=email,
+            password=generate_password_hash(password),
+            phone=phone,
+            cpf=cpf,
+            type="client"
+        )
+
+        db.session.add(user)
+        db.session.commit()
+
+        flash("Cadastro realizado com sucesso")
+        return redirect(url_for("auth.login"))
+
+    return render_template("auth/register.html")
+
+
+# ================= CADASTRO BARBEIRO =================
+@auth_bp.route("/register/barber", methods=["GET", "POST"])
+def register_barber():
+    if request.method == "POST":
+        username = request.form["username"]
+        name = request.form["name"]
+        email = request.form["email"]
+        password = request.form["password"]
+        phone = request.form.get("phone")
+        cpf = request.form.get("cpf")
+
+        if User.query.filter(
+            (User.username == username) | (User.email == email)
+        ).first():
+            flash("Usuário ou email já cadastrados")
+            return redirect(url_for("auth.register_barber"))
+
+        barber = User(
+            username=username,
+            name=name,
+            email=email,
+            password=generate_password_hash(password),
+            phone=phone,
+            cpf=cpf,
+            type="barber"
+        )
+
+        db.session.add(barber)
+        db.session.commit()
+
+        flash("Barbeiro cadastrado com sucesso")
+        return redirect(url_for("auth.login"))
+
+    return render_template("auth/register_barber.html")
+
+
+# ================= LOGOUT =================
+@auth_bp.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("auth.login"))
