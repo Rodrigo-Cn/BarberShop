@@ -2,7 +2,11 @@ from flask import Flask
 from .database import db
 
 def create_app():
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        template_folder="templates",
+        static_folder="static"
+    )
 
     app.config['SECRET_KEY'] = 'chave-secreta'
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///barbershop.db'
@@ -10,6 +14,7 @@ def create_app():
 
     db.init_app(app)
 
+    from . import models
     from .auth.routes import auth_bp
     from .users.routes import users_bp
     from .schedulings.routes import schedulings_bp
