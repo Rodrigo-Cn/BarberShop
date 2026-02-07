@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash,
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.database import db
 from app.users.models import User
+from sqlalchemy.exc import IntegrityError
 import re
 
 
@@ -64,16 +65,23 @@ def register():
             flash("Senha deve ter no mínimo 6 caracteres", "error")
             return redirect(url_for("auth.register"))
 
+        cpf_numeros = None
         if cpf:
             cpf_numeros = re.sub(r"\D", "", cpf)
             if len(cpf_numeros) != 11:
                 flash("CPF inválido", "error")
                 return redirect(url_for("auth.register"))
 
-        if User.query.filter(
-            (User.username == username) | (User.email == email)
-        ).first():
-            flash("Usuário ou email já cadastrados", "warning")
+        if User.query.filter_by(username=username).first():
+            flash("Usuário já cadastrado", "warning")
+            return redirect(url_for("auth.register"))
+
+        if User.query.filter_by(email=email).first():
+            flash("Email já cadastrado", "warning")
+            return redirect(url_for("auth.register"))
+
+        if cpf_numeros and User.query.filter_by(cpf=cpf_numeros).first():
+            flash("CPF já cadastrado", "warning")
             return redirect(url_for("auth.register"))
 
         user = User(
@@ -82,12 +90,17 @@ def register():
             email=email,
             password=generate_password_hash(password),
             phone=phone,
-            cpf=cpf,
+            cpf=cpf_numeros,
             type="client"
         )
 
-        db.session.add(user)
-        db.session.commit()
+        try:
+            db.session.add(user)
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash("Erro ao cadastrar usuário (dados duplicados)", "error")
+            return redirect(url_for("auth.register"))
 
         flash("Cadastro realizado com sucesso, realize o login", "success")
         return redirect(url_for("auth.login"))
@@ -96,17 +109,51 @@ def register():
 
 def register_barber():
     if request.method == "POST":
-        username = request.form["username"]
-        name = request.form["name"]
-        email = request.form["email"]
-        password = request.form["password"]
-        phone = request.form.get("phone")
-        cpf = request.form.get("cpf")
+        username = request.form.get("username", "").strip()
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip()
+        password = request.form.get("password", "")
+        phone = request.form.get("phone", "").strip()
+        cpf = request.form.get("cpf", "").strip()
 
-        if User.query.filter(
-            (User.username == username) | (User.email == email)
-        ).first():
-            flash("Usuário ou email já cadastrados")
+        if not username or not name or not email or not password:
+            flash("Preencha todos os campos obrigatórios", "error")
+            return redirect(url_for("auth.register_barber"))
+
+        if len(username) < 4:
+            flash("Usuário deve ter no mínimo 4 caracteres", "error")
+            return redirect(url_for("auth.register_barber"))
+
+        if len(name) < 3:
+            flash("Nome inválido", "error")
+            return redirect(url_for("auth.register_barber"))
+
+        email_regex = r"^[\w\.-]+@[\w\.-]+\.\w+$"
+        if not re.match(email_regex, email):
+            flash("Email inválido", "error")
+            return redirect(url_for("auth.register_barber"))
+
+        if len(password) < 6:
+            flash("Senha deve ter no mínimo 6 caracteres", "error")
+            return redirect(url_for("auth.register_barber"))
+
+        cpf_numeros = None
+        if cpf:
+            cpf_numeros = re.sub(r"\D", "", cpf)
+            if len(cpf_numeros) != 11:
+                flash("CPF inválido", "error")
+                return redirect(url_for("auth.register_barber"))
+
+        if User.query.filter_by(username=username).first():
+            flash("Usuário já cadastrado", "warning")
+            return redirect(url_for("auth.register_barber"))
+
+        if User.query.filter_by(email=email).first():
+            flash("Email já cadastrado", "warning")
+            return redirect(url_for("auth.register_barber"))
+
+        if cpf_numeros and User.query.filter_by(cpf=cpf_numeros).first():
+            flash("CPF já cadastrado", "warning")
             return redirect(url_for("auth.register_barber"))
 
         barber = User(
@@ -115,14 +162,19 @@ def register_barber():
             email=email,
             password=generate_password_hash(password),
             phone=phone,
-            cpf=cpf,
+            cpf=cpf_numeros,
             type="barber"
         )
 
-        db.session.add(barber)
-        db.session.commit()
+        try:
+            db.session.add(barber)
+            db.session.commit()
+        except IntegrityError:
+            db.session.rollback()
+            flash("Erro ao cadastrar barbeiro (dados duplicados)", "error")
+            return redirect(url_for("auth.register_barber"))
 
-        flash("Barbeiro cadastrado com sucesso")
+        flash("Barbeiro cadastrado com sucesso", "success")
         return redirect(url_for("auth.login"))
 
     return render_template("auth/register_barber.html")

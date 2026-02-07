@@ -10,50 +10,49 @@
     <script src="{{ url_for('static', filename='javascript/flash.js') }}"></script>
 </head>
 <body>
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-        <div class="flash-container">
-        {% for category, message in messages %}
-            <div class="flash flash-{{ category }}">
-            {{ message }}
-            <span class="close" onclick="this.parentElement.remove()">×</span>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-container">
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">
+                {{ message }}
+                <span class="close" onclick="this.parentElement.remove()">×</span>
+                </div>
+            {% endfor %}
             </div>
-        {% endfor %}
-        </div>
-    {% endif %}
-{% endwith %}
-<section class="login-page">
-    <div class="login-card">
+        {% endif %}
+    {% endwith %}
+    <section class="login-page">
+        <div class="login-card">
 
-        <div class="logo">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Barbearia Premium">
-        </div>
-
-        <h2>Bem-vindo</h2>
-        <p class="subtitle">Acesse sua conta</p>
-
-        <form method="POST" action="{{ url_for('auth.login') }}">
-            <div class="input-group">
-                <label for="username">Usuário ou Email</label>
-                <input type="text" id="username" name="username" required>
+            <div class="logo">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Barbearia Premium">
             </div>
 
-            <div class="input-group">
-                <label for="password">Senha</label>
-                <input type="password" id="password" name="password" required>
+            <h2>Bem-vindo</h2>
+            <p class="subtitle">Acesse sua conta</p>
+
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                <div class="input-group">
+                    <label for="username">Usuário ou Email</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+
+                <button type="submit" class="btn-login">Entrar</button>
+            </form>
+
+            <div class="links">
+                <span>•</span>
+                <a href="{{ url_for('auth.register') }}">Criar conta</a>
+                <span>•</span>
             </div>
 
-            <button type="submit" class="btn-login">Entrar</button>
-        </form>
-
-        <div class="links">
-            <span>•</span>
-            <a href="{{ url_for('auth.register') }}">Criar conta</a>
-            <span>•</span>
         </div>
-
-    </div>
-</section>
-
+    </section>
 </body>
 </html>

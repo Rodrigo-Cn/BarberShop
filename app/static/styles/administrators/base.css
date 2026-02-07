@@ -255,3 +255,32 @@ body {
 .btn-save:hover {
     background: #000;
 }
+
+.footer {
+    margin-top: 40px;
+    padding: 15px 30px;
+    background: #111;
+    color: #aaa;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+
+.footer strong {
+    color: #eacc33;
+}
+
+.footer-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer .divider {
+    opacity: 0.5;
+}
+
+.content {
+    min-height: 90vh;
+}

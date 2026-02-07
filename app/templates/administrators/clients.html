@@ -1,0 +1,98 @@
+{% extends "administrators/base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='styles/administrators/index.css') }}">
+
+<div class="page-header">
+    <div>
+        <h2>Clientes</h2>
+        <span class="subtitle">Clientes cadastrados no sistema</span>
+    </div>
+
+    <form method="get" class="search-box">
+        <input type="text"
+               name="q"
+               class="search-input"
+               placeholder="Buscar cliente..."
+               value="{{ request.args.get('q','') }}">
+    </form>
+</div>
+
+{% if clients %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Email</th>
+                <th>Telefone</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for client in clients %}
+            <tr>
+                <td><strong>{{ client.name }}</strong></td>
+                <td>{{ client.email }}</td>
+                <td>{{ client.phone or '-' }}</td>
+                <td class="actions">
+                    <button class="icon-btn delete" onclick="openModal('deleteModal')">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="pagination">
+    {% if pagination.prev %}
+        <a href="{{ pagination.prev }}" class="page-btn">«</a>
+    {% endif %}
+
+    {% for page in pagination.pages %}
+        <a href="{{ page.url }}"
+           class="page-btn {% if page.active %}active{% endif %}">
+            {{ page.number }}
+        </a>
+    {% endfor %}
+
+    {% if pagination.next %}
+        <a href="{{ pagination.next }}" class="page-btn">»</a>
+    {% endif %}
+</div>
+
+{% else %}
+<div class="empty-state">
+    <i class="fa-solid fa-user-slash"></i>
+    <p>Nenhum cliente cadastrado</p>
+</div>
+{% endif %}
+
+<div class="modal" id="deleteModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Excluir Cliente</h3>
+            <button onclick="closeModal('deleteModal')">×</button>
+        </div>
+        <div class="modal-body">
+            <p>Tem certeza que deseja excluir este cliente?</p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn danger">Excluir</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openModal(id) {
+    document.getElementById(id).classList.add('show');
+}
+function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+}
+</script>
+
+{% endblock %}

@@ -198,3 +198,43 @@
 .content {
     padding: 20px;
 }
+
+.search-box {
+    display: flex;
+    align-items: center;
+}
+
+.search-input {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    min-width: 220px;
+}
+
+.pagination {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 18px;
+}
+
+.page-btn {
+    background: #111;
+    color: #aaa;
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.page-btn.active {
+    background: #eacc33;
+    color: #000;
+    font-weight: bold;
+}
+
+.page-btn:hover {
+    background: #1f1f1f;
+    color: #eacc33;
+}

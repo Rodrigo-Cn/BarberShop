@@ -41,3 +41,8 @@ users_bp.add_url_rule(
     "/admin/services",
     view_func=views.admin_services
 )
+
+users_bp.add_url_rule(
+    "/admin/clients",
+    view_func=views.admin_clients
+)
