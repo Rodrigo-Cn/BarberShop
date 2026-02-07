@@ -1,4 +1,5 @@
 from flask import Blueprint, session, redirect, url_for, abort
+from app.users import views
 
 users_bp = Blueprint(
     "users",
@@ -6,7 +7,6 @@ users_bp = Blueprint(
     url_prefix="/users"
 )
 
-# 🔹 CLIENTE
 @users_bp.route("/")
 def index():
     if "user_id" not in session:
@@ -17,8 +17,6 @@ def index():
 
     return "Dashboard do Cliente"
 
-
-# 🔹 BARBEIRO
 @users_bp.route("/barber")
 def barber_dashboard():
     if "user_id" not in session:
@@ -29,14 +27,17 @@ def barber_dashboard():
 
     return "Dashboard do Barbeiro"
 
+users_bp.add_url_rule(
+    "/admin",
+    view_func=views.admin_dashboard
+)
 
-# 🔹 ADMIN
-@users_bp.route("/admin")
-def admin_dashboard():
-    if "user_id" not in session:
-        return redirect(url_for("auth.login"))
+users_bp.add_url_rule(
+    "/admin/barbers",
+    view_func=views.admin_barbers
+)
 
-    if session.get("user_type") != "admin":
-        abort(403)
-
-    return "Dashboard do Administrador"
+users_bp.add_url_rule(
+    "/admin/services",
+    view_func=views.admin_services
+)

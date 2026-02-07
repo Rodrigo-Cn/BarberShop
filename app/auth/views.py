@@ -34,7 +34,6 @@ def login():
 
     return render_template("login.html")
 
-@auth_bp.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
@@ -95,7 +94,6 @@ def register():
 
     return render_template("register.html")
 
-@auth_bp.route("/register/barber", methods=["GET", "POST"])
 def register_barber():
     if request.method == "POST":
         username = request.form["username"]
@@ -129,8 +127,6 @@ def register_barber():
 
     return render_template("auth/register_barber.html")
 
-
-@auth_bp.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("auth.login"))

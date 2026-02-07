@@ -1,0 +1,168 @@
+{% extends "administrators/base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', filename='styles/administrators/index.css') }}">
+
+<div class="page-header">
+    <div>
+        <h2>Serviços</h2>
+        <span class="subtitle">Serviços oferecidos pela barbearia</span>
+    </div>
+
+    <button class="btn" onclick="openModal('createServiceModal')">
+        <i class="fa-solid fa-plus"></i>
+        Novo Serviço
+    </button>
+</div>
+
+{% if services %}
+<div class="table-wrapper">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Valor (R$)</th>
+                <th>Duração</th>
+                <th style="text-align:center">Ações</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for service in services %}
+            <tr>
+                <td><strong>{{ service.name }}</strong></td>
+                <td>R$ {{ "%.2f"|format(service.value) }}</td>
+                <td>{{ service.time.strftime("%H:%M") }}</td>
+                <td class="actions">
+                    <button class="icon-btn edit"
+                            onclick="openModal('editServiceModal')"
+                            title="Editar">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+
+                    <button class="icon-btn delete"
+                            onclick="openModal('deleteServiceModal')"
+                            title="Excluir">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fa-solid fa-scissors"></i>
+    <p>Nenhum serviço cadastrado</p>
+    <button class="btn" onclick="openModal('createServiceModal')">
+        Cadastrar serviço
+    </button>
+</div>
+{% endif %}
+
+<div class="modal" id="createServiceModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Novo Serviço</h3>
+            <button onclick="closeModal('createServiceModal')">×</button>
+        </div>
+
+        <form>
+            <div class="form-group">
+                <label>Nome do serviço</label>
+                <input type="text" placeholder="Ex: Corte Masculino">
+            </div>
+
+            <div class="form-group">
+                <label>Valor (R$)</label>
+                <input type="number" step="0.01" placeholder="50.00">
+            </div>
+
+            <div class="form-group">
+                <label>Duração</label>
+                <input type="time">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button"
+                        class="btn-cancel"
+                        onclick="closeModal('createServiceModal')">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn-save">
+                    Salvar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="editServiceModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Editar Serviço</h3>
+            <button onclick="closeModal('editServiceModal')">×</button>
+        </div>
+
+        <form>
+            <div class="form-group">
+                <label>Nome</label>
+                <input type="text">
+            </div>
+
+            <div class="form-group">
+                <label>Valor (R$)</label>
+                <input type="number" step="0.01">
+            </div>
+
+            <div class="form-group">
+                <label>Duração</label>
+                <input type="time">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button"
+                        class="btn-cancel"
+                        onclick="closeModal('editServiceModal')">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn-save">
+                    Salvar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="deleteServiceModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Excluir Serviço</h3>
+            <button onclick="closeModal('deleteServiceModal')">×</button>
+        </div>
+
+        <p>Tem certeza que deseja excluir este serviço?</p>
+
+        <div class="modal-actions">
+            <button class="btn-cancel"
+                    onclick="closeModal('deleteServiceModal')">
+                Cancelar
+            </button>
+            <button class="btn danger">
+                Excluir
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function openModal(id) {
+    document.getElementById(id).classList.add('show');
+}
+function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+}
+</script>
+
+{% endblock %}
