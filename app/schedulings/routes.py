@@ -18,3 +18,9 @@ schedulings_bp.add_url_rule(
     view_func=views.delete_type,
     methods=["POST"]
 )
+
+schedulings_bp.add_url_rule(
+    "/type/<int:id>/update",
+    view_func=views.edit_type,
+    methods=["POST"]
+)

@@ -35,12 +35,12 @@
             <form method="POST" action="{{ url_for('auth.login') }}">
                 <div class="input-group">
                     <label for="username">Usuário ou Email</label>
-                    <input type="text" id="username" name="username" required>
+                    <input placeholder="username" type="text" id="username" name="username" required>
                 </div>
 
                 <div class="input-group">
                     <label for="password">Senha</label>
-                    <input type="password" id="password" name="password" required>
+                    <input placeholder="*************" type="password" id="password" name="password" required>
                 </div>
 
                 <button type="submit" class="btn-login">Entrar</button>

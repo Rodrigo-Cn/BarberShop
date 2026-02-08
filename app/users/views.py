@@ -1,7 +1,11 @@
-from flask import request, render_template, redirect, url_for, session, abort
+from flask import request, render_template, redirect, url_for, session, abort, flash
 from app.users.models import User
 from app.schedulings.models import Type
+from werkzeug.security import generate_password_hash
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy import or_
+from app import db
+import re
 
 def admin_dashboard():
     if "user_id" not in session:
@@ -10,9 +14,14 @@ def admin_dashboard():
     if session.get("user_type") != "admin":
         abort(403)
 
+    user = User.query.get(session["user_id"])
     barbers = User.query.filter_by(type="barber").all()
-    return render_template("administrators/barbers.html", barbers=barbers)
 
+    return render_template(
+        "administrators/barbers.html",
+        barbers=barbers,
+        user=user
+    )
 
 def admin_barbers():
     if "user_id" not in session:
@@ -21,9 +30,14 @@ def admin_barbers():
     if session.get("user_type") != "admin":
         abort(403)
 
+    user = User.query.get(session["user_id"])
     barbers = User.query.filter_by(type="barber").all()
-    return render_template("administrators/barbers.html", barbers=barbers)
 
+    return render_template(
+        "administrators/barbers.html",
+        barbers=barbers,
+        user=user
+    )
 
 def admin_services():
     if "user_id" not in session:
@@ -32,8 +46,14 @@ def admin_services():
     if session.get("user_type") != "admin":
         abort(403)
 
+    user = User.query.get(session["user_id"])
     services = Type.query.all()
-    return render_template("administrators/types.html", services=services)
+
+    return render_template(
+        "administrators/types.html",
+        services=services,
+        user=user
+    )
 
 def admin_clients():
     if "user_id" not in session:
@@ -41,6 +61,8 @@ def admin_clients():
 
     if session.get("user_type") != "admin":
         abort(403)
+
+    user = User.query.get(session["user_id"])
 
     page = request.args.get("page", 1, type=int)
     per_page = 10
@@ -86,5 +108,192 @@ def admin_clients():
     return render_template(
         "administrators/clients.html",
         clients=clients,
-        pagination=pagination
+        pagination=pagination,
+        user=user
     )
+
+def delete_user(user_id):
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("user_type") != "admin":
+        abort(403)
+
+    user = User.query.get_or_404(user_id)
+
+    if user.type == "admin":
+        flash("Não é permitido excluir usuários administradores.", "error")
+        return redirect(url_for("users.admin_clients"))
+
+    user_type = user.type
+
+    try:
+        db.session.delete(user)
+        db.session.commit()
+        if user_type == "barber":
+            flash("Barbeiro excluído com sucesso!", "success")
+        else: 
+            flash("Cliente excluído com sucesso!", "success")
+    except Exception as e:
+        db.session.rollback()
+        print(e)
+        flash("Erro ao excluir o usuário.", "error")
+
+    if user_type == "barber":
+        return redirect(url_for("users.admin_barbers"))
+    else: 
+        return redirect(url_for("users.admin_clients"))
+    
+def edit_barber(barber_id):
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+
+    if session.get("user_type") != "admin":
+        abort(403)
+
+    barber = User.query.get_or_404(barber_id)
+
+    if barber.type != "barber":
+        flash("Este usuário não é um barbeiro.", "error")
+        return redirect(url_for("users.admin_barbers"))
+
+    if request.method != "POST":
+        return redirect(url_for("users.admin_barbers"))
+
+    username = request.form.get("username", "").strip()
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip()
+    password = request.form.get("password", "").strip()
+    phone = request.form.get("phone", "").strip()
+    cpf = request.form.get("cpf", "").strip()
+
+    if not username or not name or not email:
+        flash("Preencha todos os campos obrigatórios", "error")
+        return redirect(url_for("users.admin_barbers"))
+
+    if len(username) < 4:
+        flash("Usuário deve ter no mínimo 4 caracteres", "error")
+        return redirect(url_for("users.admin_barbers"))
+
+    if len(name) < 3:
+        flash("Nome inválido", "error")
+        return redirect(url_for("users.admin_barbers"))
+
+    email_regex = r"^[\w\.-]+@[\w\.-]+\.\w+$"
+    if not re.match(email_regex, email):
+        flash("Email inválido", "error")
+        return redirect(url_for("users.admin_barbers"))
+
+    cpf_numeros = None
+    if cpf:
+        cpf_numeros = re.sub(r"\D", "", cpf)
+        if len(cpf_numeros) != 11:
+            flash("CPF inválido", "error")
+            return redirect(url_for("users.admin_barbers"))
+
+    if User.query.filter(User.username == username, User.id != barber.id).first():
+        flash("Usuário já cadastrado", "warning")
+        return redirect(url_for("users.admin_barbers"))
+
+    if User.query.filter(User.email == email, User.id != barber.id).first():
+        flash("Email já cadastrado", "warning")
+        return redirect(url_for("users.admin_barbers"))
+
+    if cpf_numeros and User.query.filter(User.cpf == cpf_numeros, User.id != barber.id).first():
+        flash("CPF já cadastrado", "warning")
+        return redirect(url_for("users.admin_barbers"))
+
+    barber.username = username
+    barber.name = name
+    barber.email = email
+    barber.phone = phone
+    barber.cpf = cpf_numeros
+
+    if password:
+        if len(password) < 6:
+            flash("Senha deve ter no mínimo 6 caracteres", "error")
+            return redirect(url_for("users.admin_barbers"))
+
+        barber.password = generate_password_hash(password)
+
+    try:
+        db.session.commit()
+        flash("Barbeiro atualizado com sucesso", "success")
+    except IntegrityError:
+        db.session.rollback()
+        flash("Erro ao atualizar barbeiro", "error")
+
+    return redirect(url_for("users.admin_barbers"))
+
+def edit_profile():
+    user = User.query.get_or_404(session["user_id"])
+
+    redirect_back = request.referrer or url_for("users.admin_barbers")
+
+    if request.method != "POST":
+        return redirect(redirect_back)
+
+    username = request.form.get("username", "").strip()
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip()
+    password = request.form.get("password", "").strip()
+    phone = request.form.get("phone", "").strip()
+    cpf = request.form.get("cpf", "").strip()
+
+    if not username or not name or not email:
+        flash("Preencha todos os campos obrigatórios", "error")
+        return redirect(redirect_back)
+
+    if len(username) < 4:
+        flash("Usuário deve ter no mínimo 4 caracteres", "error")
+        return redirect(redirect_back)
+
+    if len(name) < 3:
+        flash("Nome inválido", "error")
+        return redirect(redirect_back)
+
+    email_regex = r"^[\w\.-]+@[\w\.-]+\.\w+$"
+    if not re.match(email_regex, email):
+        flash("Email inválido", "error")
+        return redirect(redirect_back)
+
+    cpf_numeros = None
+    if cpf:
+        cpf_numeros = re.sub(r"\D", "", cpf)
+        if len(cpf_numeros) != 11:
+            flash("CPF inválido", "error")
+            return redirect(redirect_back)
+
+    if User.query.filter(User.username == username, User.id != user.id).first():
+        flash("Usuário já cadastrado", "warning")
+        return redirect(redirect_back)
+
+    if User.query.filter(User.email == email, User.id != user.id).first():
+        flash("Email já cadastrado", "warning")
+        return redirect(redirect_back)
+
+    if cpf_numeros and User.query.filter(User.cpf == cpf_numeros, User.id != user.id).first():
+        flash("CPF já cadastrado", "warning")
+        return redirect(redirect_back)
+
+    user.username = username
+    user.name = name
+    user.email = email
+    user.phone = phone
+    user.cpf = cpf_numeros
+
+    if password:
+        if len(password) < 6:
+            flash("Senha deve ter no mínimo 6 caracteres", "error")
+            return redirect(redirect_back)
+
+        user.password = generate_password_hash(password)
+
+    try:
+        db.session.commit()
+        flash("Perfil atualizado com sucesso!", "success")
+    except IntegrityError:
+        db.session.rollback()
+        flash("Erro ao atualizar perfil", "error")
+
+    return redirect(redirect_back)

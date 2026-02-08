@@ -46,3 +46,21 @@ users_bp.add_url_rule(
     "/admin/clients",
     view_func=views.admin_clients
 )
+
+users_bp.add_url_rule(
+    "/<int:user_id>/delete",
+    view_func=views.delete_user,
+    methods=["POST"]
+)
+
+users_bp.add_url_rule(
+    "barber/<int:barber_id>/update",
+    view_func=views.edit_barber,
+    methods=["POST"]
+)
+
+users_bp.add_url_rule(
+    "/profile/update",
+    view_func=views.edit_profile,
+    methods=["POST"]
+)

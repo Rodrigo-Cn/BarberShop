@@ -27,7 +27,7 @@
                 <th>Nome</th>
                 <th>Email</th>
                 <th>Telefone</th>
-                <th>Ações</th>
+                <th style="text-align:center">Ações</th>
             </tr>
         </thead>
         <tbody>
@@ -37,7 +37,9 @@
                 <td>{{ client.email }}</td>
                 <td>{{ client.phone or '-' }}</td>
                 <td class="actions">
-                    <button class="icon-btn delete" onclick="openModal('deleteModal')">
+                    <button class="icon-btn delete"
+                            onclick="openDeleteModal({{ client.id }}, '{{ client.name }}')"
+                            title="Excluir">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </td>
@@ -77,12 +79,23 @@
             <h3>Excluir Cliente</h3>
             <button onclick="closeModal('deleteModal')">×</button>
         </div>
-        <div class="modal-body">
-            <p>Tem certeza que deseja excluir este cliente?</p>
-        </div>
-        <div class="modal-actions">
-            <button class="btn danger">Excluir</button>
-        </div>
+
+        <form method="POST" id="deleteUserForm">
+            <div class="modal-body">
+                <p id="deleteUserText"></p>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button"
+                        class="btn secondary"
+                        onclick="closeModal('deleteModal')">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn danger">
+                    Excluir
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -90,8 +103,19 @@
 function openModal(id) {
     document.getElementById(id).classList.add('show');
 }
+
 function closeModal(id) {
     document.getElementById(id).classList.remove('show');
+}
+
+function openDeleteModal(userId, userName) {
+    const form = document.getElementById('deleteUserForm');
+    const text = document.getElementById('deleteUserText');
+
+    form.action = `/users/${userId}/delete`;
+    text.innerHTML = `Tem certeza que deseja excluir o cliente <strong>${userName}</strong>?`;
+
+    openModal('deleteModal');
 }
 </script>
 

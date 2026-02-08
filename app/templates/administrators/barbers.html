@@ -24,7 +24,7 @@
                 <th>Nome</th>
                 <th>Email</th>
                 <th>Telefone</th>
-                <th>Ações</th>
+                <th style="text-align:center">Ações</th>
             </tr>
         </thead>
         <tbody>
@@ -34,12 +34,32 @@
                 <td>{{ barber.email }}</td>
                 <td>{{ barber.phone or '-' }}</td>
                 <td class="actions">
-                    <button class="icon-btn edit" onclick="openModal('editModal')">
+                    <button class="icon-btn edit"
+                            title="Editar"
+                            onclick="openEditModal(
+                                {{ barber.id }},
+                                '{{ barber.username }}',
+                                '{{ barber.name }}',
+                                '{{ barber.email }}',
+                                '{{ barber.phone or '' }}',
+                                '{{ barber.cpf or '' }}'
+                            )">
                         <i class="fa-solid fa-pen"></i>
                     </button>
-                    <button class="icon-btn delete" onclick="openModal('deleteModal')">
+
+                    {% if barber.type != 'admin' %}
+                    <button class="icon-btn delete"
+                            title="Excluir"
+                            onclick="openDeleteModal({{ barber.id }}, '{{ barber.name }}')">
                         <i class="fa-solid fa-trash"></i>
                     </button>
+                    {% else %}
+                    <button class="icon-btn delete disabled"
+                            disabled
+                            title="Administrador não pode ser excluído">
+                        <i class="fa-solid fa-lock"></i>
+                    </button>
+                    {% endif %}
                 </td>
             </tr>
             {% endfor %}
@@ -50,7 +70,9 @@
 <div class="empty-state">
     <i class="fa-solid fa-user-slash"></i>
     <p>Nenhum barbeiro cadastrado</p>
-    <button class="btn" onclick="openModal('createModal')">Cadastrar barbeiro</button>
+    <button class="btn" onclick="openModal('createModal')">
+        Cadastrar barbeiro
+    </button>
 </div>
 {% endif %}
 
@@ -61,64 +83,46 @@
             <button type="button" onclick="closeModal('createModal')">×</button>
         </div>
 
-        <form method="post" action="{{ url_for('auth.register_barber') }}">
+        <form method="POST" action="{{ url_for('auth.register_barber') }}">
             <div class="modal-body">
 
                 <div class="form-group">
-                    <label>Nome</label>
-                    <input type="text"
-                           name="name"
-                           placeholder="Nome completo do barbeiro"
-                           required>
+                    <label>Usuário</label>
+                    <input type="text" name="username" required>
                 </div>
 
                 <div class="form-group">
-                    <label>Usuário</label>
-                    <input type="text"
-                           name="username"
-                           placeholder="username"
-                           required>
+                    <label>Nome</label>
+                    <input type="text" name="name" required>
                 </div>
 
                 <div class="form-group">
                     <label>Email</label>
-                    <input type="email"
-                           name="email"
-                           placeholder="email@exemplo.com"
-                           required>
+                    <input type="email" name="email" required>
                 </div>
 
                 <div class="form-group">
                     <label>Telefone</label>
-                    <input type="tel"
-                           name="phone"
-                           placeholder="(11) 99999-9999">
+                    <input type="text" name="phone">
                 </div>
 
                 <div class="form-group">
                     <label>CPF</label>
-                    <input type="text"
-                           name="cpf"
-                           placeholder="000.000.000-00">
+                    <input type="text" name="cpf">
                 </div>
 
                 <div class="form-group">
                     <label>Senha</label>
-                    <input type="password"
-                           name="password"
-                           placeholder="••••••••"
-                           required>
+                    <input type="password" name="password" required>
                 </div>
 
             </div>
 
             <div class="modal-actions">
-                <button type="button"
-                        class="btn secondary"
+                <button type="button" class="btn secondary"
                         onclick="closeModal('createModal')">
                     Cancelar
                 </button>
-
                 <button type="submit" class="btn">
                     Salvar
                 </button>
@@ -131,17 +135,54 @@
     <div class="modal-box">
         <div class="modal-header">
             <h3>Editar Barbeiro</h3>
-            <button onclick="closeModal('editModal')">×</button>
+            <button type="button" onclick="closeModal('editModal')">×</button>
         </div>
-        <div class="modal-body">
-            <div class="form-group"><label>Nome</label><input></div>
-            <div class="form-group"><label>Email</label><input></div>
-            <div class="form-group"><label>Telefone</label><input></div>
-        </div>
-        <div class="modal-actions">
-            <button class="btn secondary" onclick="closeModal('editModal')">Cancelar</button>
-            <button class="btn">Salvar</button>
-        </div>
+
+        <form method="POST" id="editBarberForm">
+            <div class="modal-body">
+
+                <div class="form-group">
+                    <label>Usuário</label>
+                    <input type="text" name="username" id="editUsername" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Nome</label>
+                    <input type="text" name="name" id="editName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" id="editEmail" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <input type="text" name="phone" id="editPhone">
+                </div>
+
+                <div class="form-group">
+                    <label>CPF</label>
+                    <input type="text" name="cpf" id="editCpf">
+                </div>
+
+                <div class="form-group">
+                    <label>Nova senha (opcional)</label>
+                    <input type="password" name="password">
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn secondary"
+                        onclick="closeModal('editModal')">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn">
+                    Salvar
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -151,13 +192,22 @@
             <h3>Excluir Barbeiro</h3>
             <button onclick="closeModal('deleteModal')">×</button>
         </div>
-        <div class="modal-body">
-            <p>Tem certeza que deseja excluir este barbeiro?</p>
-        </div>
-        <div class="modal-actions">
-            <button class="btn secondary" onclick="closeModal('deleteModal')">Cancelar</button>
-            <button class="btn danger">Excluir</button>
-        </div>
+
+        <form method="POST" id="deleteUserForm">
+            <div class="modal-body">
+                <p id="deleteUserText"></p>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn secondary"
+                        onclick="closeModal('deleteModal')">
+                    Cancelar
+                </button>
+                <button type="submit" class="btn danger">
+                    Excluir
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -165,8 +215,32 @@
 function openModal(id) {
     document.getElementById(id).classList.add('show');
 }
+
 function closeModal(id) {
     document.getElementById(id).classList.remove('show');
+}
+
+function openDeleteModal(userId, userName) {
+    const form = document.getElementById('deleteUserForm');
+    const text = document.getElementById('deleteUserText');
+
+    form.action = `/users/${userId}/delete`;
+    text.innerHTML = `Tem certeza que deseja excluir o barbeiro <strong>${userName}</strong>?`;
+
+    openModal('deleteModal');
+}
+
+function openEditModal(id, username, name, email, phone, cpf) {
+    document.getElementById('editUsername').value = username;
+    document.getElementById('editName').value = name;
+    document.getElementById('editEmail').value = email;
+    document.getElementById('editPhone').value = phone;
+    document.getElementById('editCpf').value = cpf;
+
+    const form = document.getElementById('editBarberForm');
+    form.action = `/users/barber/${id}/update`;
+
+    openModal('editModal');
 }
 </script>
 
