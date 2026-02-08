@@ -118,43 +118,43 @@ def register_barber():
 
         if not username or not name or not email or not password:
             flash("Preencha todos os campos obrigatórios", "error")
-            return redirect(url_for("auth.register_barber"))
+            return redirect(url_for("users.admin_dashboard"))
 
         if len(username) < 4:
             flash("Usuário deve ter no mínimo 4 caracteres", "error")
-            return redirect(url_for("auth.register_barber"))
+            return redirect(url_for("users.admin_dashboard"))
 
         if len(name) < 3:
             flash("Nome inválido", "error")
-            return redirect(url_for("auth.register_barber"))
+            return redirect(url_for("users.admin_dashboard"))
 
         email_regex = r"^[\w\.-]+@[\w\.-]+\.\w+$"
         if not re.match(email_regex, email):
             flash("Email inválido", "error")
-            return redirect(url_for("auth.register_barber"))
+            return redirect(url_for("users.admin_dashboard"))
 
         if len(password) < 6:
             flash("Senha deve ter no mínimo 6 caracteres", "error")
-            return redirect(url_for("auth.register_barber"))
+            return redirect(url_for("users.admin_dashboard"))
 
         cpf_numeros = None
         if cpf:
             cpf_numeros = re.sub(r"\D", "", cpf)
             if len(cpf_numeros) != 11:
                 flash("CPF inválido", "error")
-                return redirect(url_for("auth.register_barber"))
+                return redirect(url_for("users.admin_dashboard"))
 
         if User.query.filter_by(username=username).first():
             flash("Usuário já cadastrado", "warning")
-            return redirect(url_for("auth.register_barber"))
+            return redirect(url_for("users.admin_dashboard"))
 
         if User.query.filter_by(email=email).first():
             flash("Email já cadastrado", "warning")
-            return redirect(url_for("auth.register_barber"))
+            return redirect(url_for("users.admin_dashboard"))
 
         if cpf_numeros and User.query.filter_by(cpf=cpf_numeros).first():
             flash("CPF já cadastrado", "warning")
-            return redirect(url_for("auth.register_barber"))
+            return redirect(url_for("users.admin_dashboard"))
 
         barber = User(
             username=username,
@@ -172,12 +172,12 @@ def register_barber():
         except IntegrityError:
             db.session.rollback()
             flash("Erro ao cadastrar barbeiro (dados duplicados)", "error")
-            return redirect(url_for("auth.register_barber"))
+            return redirect(url_for("users.admin_dashboard"))
 
         flash("Barbeiro cadastrado com sucesso", "success")
-        return redirect(url_for("auth.login"))
+        return redirect(url_for("users.admin_dashboard"))
 
-    return render_template("auth/register_barber.html")
+    return redirect(url_for("users.admin_dashboard"))
 
 def logout():
     session.clear()

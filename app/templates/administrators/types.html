@@ -68,20 +68,36 @@
             <button onclick="closeModal('createServiceModal')">×</button>
         </div>
 
-        <form>
+        <form method="POST" action="{{ url_for('schedulings.store_type') }}">
+
             <div class="form-group">
                 <label>Nome do serviço</label>
-                <input type="text" placeholder="Ex: Corte Masculino">
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Ex: Corte Masculino"
+                    required
+                >
             </div>
 
             <div class="form-group">
                 <label>Valor (R$)</label>
-                <input type="number" step="0.01" placeholder="50.00">
+                <input
+                    type="number"
+                    name="value"
+                    step="0.01"
+                    placeholder="50.00"
+                    required
+                >
             </div>
 
             <div class="form-group">
                 <label>Duração</label>
-                <input type="time">
+                <input
+                    type="time"
+                    name="time"
+                    required
+                >
             </div>
 
             <div class="modal-actions">
@@ -90,10 +106,12 @@
                         onclick="closeModal('createServiceModal')">
                     Cancelar
                 </button>
-                <button type="submit" class="btn-save">
+
+                <button type="submit" class="btn secondary">
                     Salvar
                 </button>
             </div>
+
         </form>
     </div>
 </div>

@@ -180,13 +180,6 @@
     margin-bottom: 6px;
 }
 
-.form-group input {
-    width: 100%;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid #ccc;
-}
-
 .modal-actions {
     padding: 16px 20px;
     display: flex;
@@ -237,4 +230,8 @@
 .page-btn:hover {
     background: #1f1f1f;
     color: #eacc33;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
 }
