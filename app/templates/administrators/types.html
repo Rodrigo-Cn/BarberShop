@@ -1,53 +1,69 @@
 {% extends "administrators/base.html" %}
 
 {% block content %}
-
 <link rel="stylesheet" href="{{ url_for('static', filename='styles/administrators/index.css') }}">
 
-<div class="page-header">
+<header class="page-header">
     <div>
         <h2>Serviços</h2>
-        <span class="subtitle">Serviços oferecidos pela barbearia</span>
+        <span class="subtitle">
+            Gerencie os serviços oferecidos pela barbearia
+        </span>
     </div>
 
-    <button class="btn" onclick="openModal('createServiceModal')">
+    <button type="button" class="btn" onclick="openModal('createServiceModal')">
         <i class="fa-solid fa-plus"></i>
-        Novo Serviço
+        Novo serviço
     </button>
-</div>
+</header>
 
 {% if services %}
-<div class="table-wrapper">
+<section class="table-wrapper">
     <table class="table">
         <thead>
             <tr>
-                <th>Nome</th>
-                <th>Valor (R$)</th>
+                <th>Serviço</th>
+                <th>Valor</th>
                 <th>Duração</th>
-                <th style="text-align:center">Ações</th>
+                <th class="text-center">Ações</th>
             </tr>
         </thead>
         <tbody>
             {% for service in services %}
             <tr>
-                <td><strong>{{ service.name }}</strong></td>
-                <td>R$ {{ "%.2f"|format(service.value) }}</td>
-                <td>{{ service.time.strftime("%H:%M") }}</td>
+                <td>
+                    <strong>{{ service.name }}</strong>
+                </td>
+
+                <td>
+                    R$ {{ "%.2f"|format(service.value) }}
+                </td>
+
+                <td>
+                    {{ service.time.strftime("%H:%M") }}h
+                </td>
+
                 <td class="actions">
-                    <button class="icon-btn edit"
-                            title="Editar"
-                            onclick="openEditServiceModal(
-                                {{ service.id }},
-                                '{{ service.name }}',
-                                {{ service.value }},
-                                '{{ service.time.strftime("%H:%M") }}'
-                            )">
+                    <button
+                        type="button"
+                        class="icon-btn edit"
+                        title="Editar serviço"
+                        aria-label="Editar serviço"
+                        onclick="openEditServiceModal(
+                            {{ service.id }},
+                            '{{ service.name }}',
+                            {{ service.value }},
+                            '{{ service.time.strftime("%H:%M") }}'
+                        )">
                         <i class="fa-solid fa-pen"></i>
                     </button>
 
-                    <button class="icon-btn delete"
-                            title="Excluir"
-                            onclick="openDeleteModal({{ service.id }}, '{{ service.name }}')">
+                    <button
+                        type="button"
+                        class="icon-btn delete"
+                        title="Excluir serviço"
+                        aria-label="Excluir serviço"
+                        onclick="openDeleteModal({{ service.id }}, '{{ service.name }}')">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </td>
@@ -55,33 +71,37 @@
             {% endfor %}
         </tbody>
     </table>
-</div>
+</section>
 {% else %}
-<div class="empty-state">
+<section class="empty-state">
     <i class="fa-solid fa-scissors"></i>
-    <p>Nenhum serviço cadastrado</p>
-    <button class="btn" onclick="openModal('createServiceModal')">
+    <p>
+        Nenhum serviço cadastrado ainda.<br>
+        Cadastre o primeiro serviço da barbearia.
+    </p>
+
+    <button type="button" class="btn" onclick="openModal('createServiceModal')">
         Cadastrar serviço
     </button>
-</div>
+</section>
 {% endif %}
 
-<div class="modal" id="createServiceModal">
+<div class="modal" id="createServiceModal" role="dialog">
     <div class="modal-content">
         <div class="modal-header">
-            <h3>Novo Serviço</h3>
-            <button onclick="closeModal('createServiceModal')">×</button>
+            <h3>Novo serviço</h3>
+            <button type="button" onclick="closeModal('createServiceModal')">×</button>
         </div>
 
         <form method="POST" action="{{ url_for('schedulings.store_type') }}">
             <div class="form-group">
                 <label>Nome do serviço</label>
-                <input type="text" name="name" required>
+                <input type="text" name="name" placeholder="Ex: Corte masculino" required>
             </div>
 
             <div class="form-group">
                 <label>Valor (R$)</label>
-                <input type="number" name="value" step="0.01" required>
+                <input type="number" name="value" step="0.01" placeholder="Ex: 35.00" required>
             </div>
 
             <div class="form-group">
@@ -95,29 +115,30 @@
                     Cancelar
                 </button>
                 <button type="submit" class="btn">
-                    Salvar
+                    Salvar serviço
                 </button>
             </div>
         </form>
     </div>
 </div>
 
-<div class="modal" id="editServiceModal">
+<div class="modal" id="editServiceModal" role="dialog">
     <div class="modal-content">
         <div class="modal-header">
-            <h3>Editar Serviço</h3>
-            <button onclick="closeModal('editServiceModal')">×</button>
+            <h3>Editar serviço</h3>
+            <button type="button" onclick="closeModal('editServiceModal')">×</button>
         </div>
 
         <form method="POST" id="editServiceForm">
             <div class="form-group">
-                <label>Nome</label>
+                <label>Nome do serviço</label>
                 <input type="text" name="name" id="editServiceName" required>
             </div>
 
             <div class="form-group">
                 <label>Valor (R$)</label>
-                <input type="number" name="value" step="0.01" id="editServiceValue" required>
+                <input type="number" name="value" step="0.01"
+                       id="editServiceValue" required>
             </div>
 
             <div class="form-group">
@@ -131,18 +152,18 @@
                     Cancelar
                 </button>
                 <button type="submit" class="btn">
-                    Salvar
+                    Salvar alterações
                 </button>
             </div>
         </form>
     </div>
 </div>
 
-<div class="modal" id="deleteServiceModal">
+<div class="modal" id="deleteServiceModal" role="dialog">
     <div class="modal-content">
         <div class="modal-header">
-            <h3>Excluir Serviço</h3>
-            <button onclick="closeModal('deleteServiceModal')">×</button>
+            <h3>Excluir serviço</h3>
+            <button type="button" onclick="closeModal('deleteServiceModal')">×</button>
         </div>
 
         <form method="POST" id="deleteServiceForm">
@@ -154,7 +175,7 @@
                     Cancelar
                 </button>
                 <button type="submit" class="btn danger">
-                    Excluir
+                    Excluir serviço
                 </button>
             </div>
         </form>
@@ -175,22 +196,21 @@ function openDeleteModal(serviceId, serviceName) {
     const text = document.getElementById('deleteServiceText');
 
     form.action = `/schedulings/type/${serviceId}/delete`;
-    text.innerHTML = `Tem certeza que deseja excluir o serviço <strong>${serviceName}</strong>?`;
+    text.innerHTML =
+        `Tem certeza que deseja excluir o serviço <strong>${serviceName}</strong>?`;
 
     openModal('deleteServiceModal');
 }
 
 function openEditServiceModal(id, name, value, time) {
-    const form = document.getElementById('editServiceForm');
-
     document.getElementById('editServiceName').value = name;
     document.getElementById('editServiceValue').value = value;
     document.getElementById('editServiceTime').value = time;
 
-    form.action = `/schedulings/type/${id}/update`;
+    document.getElementById('editServiceForm').action =
+        `/schedulings/type/${id}/update`;
 
     openModal('editServiceModal');
 }
 </script>
-
 {% endblock %}

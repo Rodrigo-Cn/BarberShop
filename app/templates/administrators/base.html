@@ -77,6 +77,12 @@
             <i class="fa-solid fa-address-book"></i>
             <span>Clientes</span>
         </a>
+
+        <a href="{{ url_for('schedulings.dashboard') }}"
+           class="tab {% if request.endpoint == 'schedulings.dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Relatórios</span>
+        </a>
     </nav>
 
     <main class="content">

@@ -1,0 +1,121 @@
+{% extends "administrators/base.html" %}
+
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='styles/administrators/dashboard.css') }}">
+
+<header class="page-header">
+    <div>
+        <h2>Dashboard</h2>
+        <span class="subtitle">Visão geral da barbearia</span>
+    </div>
+</header>
+
+<section class="dashboard-cards">
+    <div class="card">
+        <div class="card-icon">
+            <i class="fa-solid fa-coins"></i>
+        </div>
+        <div class="card-info">
+            <span class="card-label">Faturamento total</span>
+            <strong class="card-value">
+                R$ {{ "%.2f"|format(total_revenue) }}
+            </strong>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">
+            <i class="fa-solid fa-calendar-check"></i>
+        </div>
+        <div class="card-info">
+            <span class="card-label">Atendimentos</span>
+            <strong class="card-value">
+                {{ total_appointments }}
+            </strong>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">
+            <i class="fa-solid fa-receipt"></i>
+        </div>
+        <div class="card-info">
+            <span class="card-label">Ticket médio</span>
+            <strong class="card-value">
+                R$ {{ "%.2f"|format(average_ticket) }}
+            </strong>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-icon">
+            <i class="fa-solid fa-scissors"></i>
+        </div>
+        <div class="card-info">
+            <span class="card-label">Serviços ativos</span>
+            <strong class="card-value">
+                {{ services_count }}
+            </strong>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-section">
+    <h3>Hoje</h3>
+
+    <div class="dashboard-highlight">
+        <i class="fa-solid fa-sack-dollar"></i>
+        <div>
+            <span>Faturamento do dia</span>
+            <strong>
+                R$ {{ "%.2f"|format(today_revenue) }}
+            </strong>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-section">
+    <h3>Últimos atendimentos</h3>
+
+    {% if last_appointments %}
+    <div class="table-wrapper">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Serviço</th>
+                    <th>Barbeiro</th>
+                    <th>Valor</th>
+                    <th>Data</th>
+                    <th>Hora</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in last_appointments %}
+                <tr>
+                    <td>
+                        <strong>{{ appt.service_name }}</strong>
+                    </td>
+                    <td>{{ appt.barber_name }}</td>
+                    <td>
+                        R$ {{ "%.2f"|format(appt.value) }}
+                    </td>
+                    <td>
+                        {{ appt.date.strftime("%d/%m/%Y") }}
+                    </td>
+                    <td>
+                        {{ appt.hour.strftime("%H:%M") }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-calendar-xmark"></i>
+        <p>Nenhum atendimento recente</p>
+    </div>
+    {% endif %}
+</section>
+
+{% endblock %}

@@ -42,3 +42,9 @@ schedulings_bp.add_url_rule(
     view_func=views.edit_scheduling,
     methods=["GET", "POST"]
 )
+
+schedulings_bp.add_url_rule(
+    "/admin/dashboard",
+    view_func=views.dashboard,
+    methods=["GET"]
+)

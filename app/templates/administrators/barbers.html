@@ -1,30 +1,29 @@
 {% extends "administrators/base.html" %}
 
 {% block content %}
-
 <link rel="stylesheet" href="{{ url_for('static', filename='styles/administrators/index.css') }}">
 
-<div class="page-header">
+<header class="page-header">
     <div>
         <h2>Barbeiros</h2>
         <span class="subtitle">Equipe cadastrada no sistema</span>
     </div>
 
-    <button class="btn" onclick="openModal('createModal')">
+    <button type="button" class="btn" onclick="openModal('createModal')">
         <i class="fa-solid fa-plus"></i>
         Novo Barbeiro
     </button>
-</div>
+</header>
 
 {% if barbers %}
-<div class="table-wrapper">
+<section class="table-wrapper">
     <table class="table">
         <thead>
             <tr>
                 <th>Nome</th>
                 <th>Email</th>
                 <th>Telefone</th>
-                <th style="text-align:center">Ações</th>
+                <th class="text-center">Ações</th>
             </tr>
         </thead>
         <tbody>
@@ -34,29 +33,38 @@
                 <td>{{ barber.email }}</td>
                 <td>{{ barber.phone or '-' }}</td>
                 <td class="actions">
-                    <button class="icon-btn edit"
-                            title="Editar"
-                            onclick="openEditModal(
-                                {{ barber.id }},
-                                '{{ barber.username }}',
-                                '{{ barber.name }}',
-                                '{{ barber.email }}',
-                                '{{ barber.phone or '' }}',
-                                '{{ barber.cpf or '' }}'
-                            )">
+                    <button
+                        type="button"
+                        class="icon-btn edit"
+                        title="Editar"
+                        aria-label="Editar barbeiro"
+                        onclick="openEditModal(
+                            {{ barber.id }},
+                            '{{ barber.username }}',
+                            '{{ barber.name }}',
+                            '{{ barber.email }}',
+                            '{{ barber.phone or '' }}',
+                            '{{ barber.cpf or '' }}'
+                        )">
                         <i class="fa-solid fa-pen"></i>
                     </button>
 
                     {% if barber.type != 'admin' %}
-                    <button class="icon-btn delete"
-                            title="Excluir"
-                            onclick="openDeleteModal({{ barber.id }}, '{{ barber.name }}')">
+                    <button
+                        type="button"
+                        class="icon-btn delete"
+                        title="Excluir"
+                        aria-label="Excluir barbeiro"
+                        onclick="openDeleteModal({{ barber.id }}, '{{ barber.name }}')">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                     {% else %}
-                    <button class="icon-btn delete disabled"
-                            disabled
-                            title="Administrador não pode ser excluído">
+                    <button
+                        type="button"
+                        class="icon-btn delete disabled"
+                        disabled
+                        title="Administrador não pode ser excluído"
+                        aria-label="Administrador protegido">
                         <i class="fa-solid fa-lock"></i>
                     </button>
                     {% endif %}
@@ -65,18 +73,18 @@
             {% endfor %}
         </tbody>
     </table>
-</div>
+</section>
 {% else %}
-<div class="empty-state">
+<section class="empty-state">
     <i class="fa-solid fa-user-slash"></i>
     <p>Nenhum barbeiro cadastrado</p>
-    <button class="btn" onclick="openModal('createModal')">
+    <button type="button" class="btn" onclick="openModal('createModal')">
         Cadastrar barbeiro
     </button>
-</div>
+</section>
 {% endif %}
 
-<div class="modal" id="createModal">
+<div class="modal" id="createModal" role="dialog">
     <div class="modal-box">
         <div class="modal-header">
             <h3>Novo Barbeiro</h3>
@@ -85,7 +93,6 @@
 
         <form method="POST" action="{{ url_for('auth.register_barber') }}">
             <div class="modal-body">
-
                 <div class="form-group">
                     <label>Usuário</label>
                     <input type="text" name="username" required>
@@ -115,12 +122,10 @@
                     <label>Senha</label>
                     <input type="password" name="password" required>
                 </div>
-
             </div>
 
             <div class="modal-actions">
-                <button type="button" class="btn secondary"
-                        onclick="closeModal('createModal')">
+                <button type="button" class="btn secondary" onclick="closeModal('createModal')">
                     Cancelar
                 </button>
                 <button type="submit" class="btn">
@@ -131,7 +136,7 @@
     </div>
 </div>
 
-<div class="modal" id="editModal">
+<div class="modal" id="editModal" role="dialog">
     <div class="modal-box">
         <div class="modal-header">
             <h3>Editar Barbeiro</h3>
@@ -140,7 +145,6 @@
 
         <form method="POST" id="editBarberForm">
             <div class="modal-body">
-
                 <div class="form-group">
                     <label>Usuário</label>
                     <input type="text" name="username" id="editUsername" required>
@@ -170,12 +174,10 @@
                     <label>Nova senha (opcional)</label>
                     <input type="password" name="password">
                 </div>
-
             </div>
 
             <div class="modal-actions">
-                <button type="button" class="btn secondary"
-                        onclick="closeModal('editModal')">
+                <button type="button" class="btn secondary" onclick="closeModal('editModal')">
                     Cancelar
                 </button>
                 <button type="submit" class="btn">
@@ -186,11 +188,11 @@
     </div>
 </div>
 
-<div class="modal" id="deleteModal">
+<div class="modal" id="deleteModal" role="dialog">
     <div class="modal-box">
         <div class="modal-header">
             <h3>Excluir Barbeiro</h3>
-            <button onclick="closeModal('deleteModal')">×</button>
+            <button type="button" onclick="closeModal('deleteModal')">×</button>
         </div>
 
         <form method="POST" id="deleteUserForm">
@@ -199,8 +201,7 @@
             </div>
 
             <div class="modal-actions">
-                <button type="button" class="btn secondary"
-                        onclick="closeModal('deleteModal')">
+                <button type="button" class="btn secondary" onclick="closeModal('deleteModal')">
                     Cancelar
                 </button>
                 <button type="submit" class="btn danger">
@@ -237,11 +238,10 @@ function openEditModal(id, username, name, email, phone, cpf) {
     document.getElementById('editPhone').value = phone;
     document.getElementById('editCpf').value = cpf;
 
-    const form = document.getElementById('editBarberForm');
-    form.action = `/users/barber/${id}/update`;
+    document.getElementById('editBarberForm').action =
+        `/users/barber/${id}/update`;
 
     openModal('editModal');
 }
 </script>
-
 {% endblock %}

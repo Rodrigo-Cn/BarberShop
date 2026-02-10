@@ -1,6 +1,7 @@
 from flask import request, redirect, url_for, abort, session, flash, render_template
 from app.models import Type, Scheduling, User, Status
 from datetime import datetime, date, time
+from sqlalchemy import func
 from app import db
 
 def store_type():
@@ -288,3 +289,70 @@ def has_conflict(barber_id, date, hour, ignore_id=None):
         query = query.filter(Scheduling.id != ignore_id)
 
     return db.session.query(query.exists()).scalar()
+
+from datetime import date
+from sqlalchemy import func
+from flask import render_template, session
+
+def dashboard():
+    today = date.today()
+    CANCELED_STATUS = 3 
+
+    total_appointments = db.session.query(
+        func.count(Scheduling.id)
+    )\
+    .filter(Scheduling.status_id != CANCELED_STATUS)\
+    .scalar() or 0
+
+    total_revenue = db.session.query(
+        func.coalesce(func.sum(Type.value), 0)
+    )\
+    .join(Scheduling, Scheduling.type_id == Type.id)\
+    .filter(Scheduling.status_id != CANCELED_STATUS)\
+    .scalar() or 0
+
+    average_ticket = (
+        total_revenue / total_appointments
+        if total_appointments > 0 else 0
+    )
+
+    services_count = db.session.query(
+        func.count(Type.id)
+    ).scalar() or 0
+
+    today_revenue = db.session.query(
+        func.coalesce(func.sum(Type.value), 0)
+    )\
+    .join(Scheduling, Scheduling.type_id == Type.id)\
+    .filter(
+        Scheduling.status_id != CANCELED_STATUS,
+        Scheduling.date == today
+    )\
+    .scalar() or 0
+
+    last_appointments = db.session.query(
+        Scheduling.date,
+        Scheduling.hour,
+        Type.name.label("service_name"),
+        Type.value,
+        User.name.label("barber_name")
+    )\
+    .join(Type, Scheduling.type_id == Type.id)\
+    .join(User, User.id == Scheduling.barber_id)\
+    .filter(Scheduling.status_id != CANCELED_STATUS)\
+    .order_by(Scheduling.date.desc(), Scheduling.hour.desc())\
+    .limit(5)\
+    .all()
+
+    user = User.query.get(session["user_id"])
+
+    return render_template(
+        "administrators/dashboard.html",
+        total_revenue=total_revenue,
+        total_appointments=total_appointments,
+        average_ticket=average_ticket,
+        services_count=services_count,
+        today_revenue=today_revenue,
+        last_appointments=last_appointments,
+        user=user,
+    )

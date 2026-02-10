@@ -14,8 +14,8 @@ def admin_dashboard():
     if session.get("user_type") != "admin":
         abort(403)
 
-    user = User.query.get(session["user_id"])
     barbers = User.query.filter_by(type="barber").all()
+    user = User.query.get(session["user_id"])
 
     return render_template(
         "administrators/barbers.html",
