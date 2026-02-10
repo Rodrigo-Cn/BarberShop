@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Cliente | Barbearia Premium</title>
+
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/clients/base.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script src="{{ url_for('static', filename='javascript/administrators/base.js') }}"></script>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/flash.css') }}">
+    <script src="{{ url_for('static', filename='javascript/flash.js') }}"></script>
+</head>
+<body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">
+                    {{ message }}
+                    <span class="close" onclick="this.parentElement.remove()">×</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+    {% endwith %}
+
+    <header class="topbar">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}"
+                 alt="Barbearia Premium"
+                 class="logo-img">
+
+            <div class="logo-text">
+                <strong>Barbearia Moderna</strong>
+                <span>Sistema de Gerenciamento</span>
+            </div>
+        </div>
+
+        <div class="user" id="userMenu">
+            <span>{{ user.name }}</span>
+
+            <div class="avatar">
+                {{ user.name[:2]|upper }}
+            </div>
+
+            <div class="user-dropdown" id="userDropdown">
+                <button onclick="openProfileModal(event)">
+                    <i class="fa-solid fa-user"></i> Editar perfil
+                </button>
+
+                <a href="{{ url_for('auth.logout') }}">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sair
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <nav class="tabs">
+        <a href="{{ url_for(
+                'schedulings.client_calendar',
+                barber=request.args.get('barber'),
+                date=request.args.get('date')
+            ) }}"
+        class="tab {% if request.endpoint == 'schedulings.client_calendar' %}active{% endif %}">
+            <i class="fa-solid fa-scissors"></i>
+            <span>Agendamentos</span>
+        </a>
+        <a href="{{ url_for('users.admin_barbers') }}"
+           class="tab {% if request.endpoint in ['users.admin_barbers', 'users.admin_dashboard'] %}active{% endif %}">
+            <i class="fa-solid fa-users"></i>
+            <span>Equipe</span>
+        </a>
+    </nav>
+
+    <main class="content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <div class="modal" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Meu Perfil</h3>
+                <button onclick="closeProfileModal()">×</button>
+            </div>
+
+            <form method="POST" action="{{ url_for('users.edit_profile') }}">
+                <div class="form-group">
+                    <label>Nome completo</label>
+                    <input type="text"
+                           name="name"
+                           placeholder="Nome do usuário"
+                           value="{{ user.name }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Usuário</label>
+                    <input type="text"
+                           name="username"
+                           placeholder="username"
+                           value="{{ user.username }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email"
+                           name="email"
+                           placeholder="email@exemplo.com"
+                           value="{{ user.email }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <input type="tel"
+                           name="phone"
+                           placeholder="(00) 00000-0000"
+                           value="{{ user.phone }}">
+                </div>
+
+                <div class="form-group">
+                    <label>CPF</label>
+                    <input type="text"
+                           name="cpf"
+                           placeholder="000.000.000-00"
+                           value="{{ user.cpf }}">
+                </div>
+
+                <div class="form-group">
+                    <label>Nova senha</label>
+                    <input type="password"
+                           name="password"
+                           placeholder="••••••••">
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button"
+                            class="btn-cancel"
+                            onclick="closeProfileModal()">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="btn">
+                        Salvar alterações
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-left">
+            © 2026 <strong>Barbearia Moderna</strong>
+        </div>
+
+        <div class="footer-right">
+            <span>Sistema de Gerenciamento</span>
+            <span class="divider">•</span>
+            <span>v1.0.0</span>
+        </div>
+    </footer>
+</body>
+</html>

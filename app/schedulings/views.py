@@ -1,8 +1,7 @@
-from flask import request, redirect, url_for, abort, session, flash
+from flask import request, redirect, url_for, abort, session, flash, render_template
+from app.models import Type, Scheduling, User, Status
+from datetime import datetime, date, time
 from app import db
-from app.models import Type
-
-from datetime import datetime
 
 def store_type():
     if session.get("user_type") != "admin":
@@ -86,3 +85,206 @@ def edit_type(id):
         flash("Erro ao atualizar o serviço.", "error")
 
     return redirect(url_for("users.admin_services"))
+
+def client_calendar():
+    user = User.query.get(session["user_id"])
+
+    selected_barber = request.args.get("barber", type=int)
+    selected_date = request.args.get("date")
+
+    if selected_date:
+        selected_date = datetime.strptime(selected_date, "%Y-%m-%d").date()
+    else:
+        selected_date = date.today()
+
+    barbers = User.query.filter_by(type="barber").all()
+
+    horas = [
+        time(8, 0), time(9, 0), time(10, 0), time(11, 0),
+        time(13, 0), time(14, 0), time(15, 0),
+        time(16, 0), time(17, 0)
+    ]
+
+    agenda = {h.strftime("%H:%M"): None for h in horas}
+
+    if selected_barber:
+        schedulings = (
+            Scheduling.query
+            .filter_by(barber_id=selected_barber, date=selected_date)
+            .order_by(Scheduling.hour)
+            .all()
+        )
+
+        for s in schedulings:
+            inicio_min = s.hour.hour * 60 + s.hour.minute
+            duracao_min = s.type.time.hour * 60 + s.type.time.minute
+            fim_min = inicio_min + duracao_min
+
+            fim_hora = fim_min // 60
+            fim_minuto = fim_min % 60
+            s.end_time_str = f"{fim_hora:02d}:{fim_minuto:02d}"
+
+            for h in horas:
+                slot_min = h.hour * 60 + h.minute
+                if inicio_min <= slot_min < fim_min:
+                    agenda[h.strftime("%H:%M")] = s
+
+    return render_template(
+        "clients/schedulings.html",
+        barbers=barbers,
+        horas=horas,
+        agenda=agenda,
+        selected_barber=selected_barber,
+        selected_date=selected_date,
+        user=user,
+        types=Type.query.all()
+    )
+
+def create_client_scheduling():
+    user = User.query.get_or_404(session["user_id"])
+
+    barber_id = int(request.form["barber_id"])
+    type_id = int(request.form["type_id"])
+
+    hour = datetime.strptime(request.form["hour"], "%H:%M").time()
+    schedule_date = datetime.strptime(request.form["date"], "%Y-%m-%d").date()
+
+    if not time(8, 0) <= hour <= time(17, 0):
+        flash("Horário permitido apenas entre 08:00 e 17:00.", "error")
+        return redirect(url_for(
+            "schedulings.client_calendar",
+            barber=barber_id,
+            date=schedule_date
+        ))
+
+    already_exists = (
+    Scheduling.query
+    .join(Status)
+    .filter(
+        Scheduling.client_id == user.id,
+        Scheduling.barber_id == barber_id,
+        Scheduling.date == schedule_date,
+        Status.name.in_(["Pendente", "Confirmado"])
+    )
+    .first()
+)
+    print(already_exists)
+
+    if already_exists:
+        flash("Você já possui um agendamento para este dia.", "error")
+        return redirect(url_for(
+            "schedulings.client_calendar",
+            barber=barber_id,
+            date=schedule_date
+        ))
+
+    if has_conflict(barber_id, schedule_date, hour):
+        flash("Esse horário já está ocupado.", "error")
+        return redirect(url_for(
+            "schedulings.client_calendar",
+            barber=barber_id,
+            date=schedule_date
+        ))
+
+    scheduling = Scheduling(
+        barber_id=barber_id,
+        client_id=user.id,
+        type_id=type_id,
+        date=schedule_date,
+        hour=hour,
+        status_id=2
+    )
+
+    db.session.add(scheduling)
+    db.session.commit()
+
+    flash("Horário marcado com sucesso", "success")
+    return redirect(url_for(
+        "schedulings.client_calendar",
+        barber=barber_id,
+        date=schedule_date
+    ))
+
+def edit_scheduling(scheduling_id):
+    user = User.query.get_or_404(session["user_id"])
+    scheduling = Scheduling.query.get_or_404(scheduling_id)
+
+    if scheduling.client_id != user.id:
+        abort(403)
+
+    if request.method != "POST":
+        abort(405)
+
+    if "status_id" in request.form:
+        new_status = int(request.form["status_id"])
+
+        if scheduling.status_id == 1 and new_status == 1:
+            abort(400)
+
+        scheduling.status_id = new_status
+        db.session.commit()
+
+        if new_status == 1:
+            flash("✅ Agendamento confirmado com sucesso!", "success")
+
+        elif new_status == 3:
+            flash("❌ Agendamento cancelado.", "warning")
+
+        else:
+            flash("Status do agendamento atualizado.", "info")
+
+        return redirect(url_for(
+            "schedulings.client_calendar",
+            barber=scheduling.barber_id,
+            date=scheduling.date
+        ))
+
+    if scheduling.status_id == 1:
+        abort(403)
+
+    hour_raw = request.form.get("hour")
+    type_raw = request.form.get("type_id")
+
+    if not hour_raw or not type_raw:
+        abort(400)
+
+    new_hour = datetime.strptime(hour_raw, "%H:%M").time()
+    new_type = int(type_raw)
+
+    if not time(8, 0) <= new_hour <= time(17, 0):
+        flash("⏰ Horário permitido apenas entre 08:00 e 17:00.", "error")
+        return redirect(request.referrer)
+
+    if has_conflict(
+        scheduling.barber_id,
+        scheduling.date,
+        new_hour,
+        ignore_id=scheduling.id
+    ):
+        flash("⚠️ Horário já ocupado.", "error")
+        return redirect(request.referrer)
+
+    scheduling.hour = new_hour
+    scheduling.type_id = new_type
+
+    db.session.commit()
+    flash("✏️ Agendamento atualizado com sucesso.", "success")
+
+    return redirect(url_for(
+        "schedulings.client_calendar",
+        barber=scheduling.barber_id,
+        date=scheduling.date
+    ))
+
+def has_conflict(barber_id, date, hour, ignore_id=None):
+    query = Scheduling.query.filter(
+        Scheduling.barber_id == barber_id,
+        Scheduling.date == date,
+        Scheduling.hour == hour,
+        Scheduling.status_id != 3 
+    )
+
+    if ignore_id:
+        query = query.filter(Scheduling.id != ignore_id)
+
+    return db.session.query(query.exists()).scalar()

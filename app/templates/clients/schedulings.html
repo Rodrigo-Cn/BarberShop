@@ -1,0 +1,251 @@
+{% extends "clients/base.html" %}
+{% block content %}
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer" />
+
+<link rel="stylesheet" href="{{ url_for('static', filename='styles/clients/index.css') }}">
+
+<div class="page-header">
+    <div>
+        <h2><i class="fa-regular fa-calendar-days"></i> Agenda</h2>
+        <span class="subtitle">Agendamentos por barbeiro</span>
+    </div>
+</div>
+
+<form method="GET"
+      action="{{ url_for('schedulings.client_calendar') }}"
+      class="filters"
+      style="display:flex; gap:10px; margin-bottom:20px;">
+
+    <select name="barber" required>
+        <option disabled value="">Selecione o barbeiro</option>
+        {% for barber in barbers %}
+            <option value="{{ barber.id }}"
+                {% if barber.id == selected_barber %}selected{% endif %}>
+                {{ barber.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <input type="date"
+           name="date"
+           value="{{ selected_date.strftime('%Y-%m-%d') if selected_date else '' }}">
+
+    <button class="btn" title="Filtrar agenda">
+        <i class="fa-solid fa-filter"></i> Filtrar
+    </button>
+</form>
+
+{% if selected_barber %}
+
+<div class="table-wrapper">
+<table class="table">
+    <thead>
+        <tr>
+            <th>Horário</th>
+            <th>Cliente</th>
+            <th>Serviço</th>
+            <th>Status</th>
+            <th style="text-align:center">Ação</th>
+        </tr>
+    </thead>
+    <tbody>
+
+    {% for h in horas %}
+        {% set hora = h.strftime("%H:%M") %}
+        {% set agendamento = agenda[hora] %}
+
+        <tr>
+            <td><strong>{{ hora }}</strong></td>
+
+            {% if agendamento and agendamento.status_id != 3 %}
+
+                <td>{{ agendamento.client.name }}</td>
+
+                <td>
+                    {{ agendamento.type.name }}
+                    <small style="color:#888">
+                        ({{ agendamento.hour.strftime("%H:%M") }} → {{ agendamento.end_time_str }})
+                    </small>
+                </td>
+
+                <td>
+                    {% if agendamento.status_id == 1 %}
+                        <span title="Agendamento confirmado">
+                            <i class="fa-solid fa-circle-check" style="color:green"></i>
+                            Confirmado
+                        </span>
+                    {% elif agendamento.status_id == 2 %}
+                        <span title="Aguardando confirmação">
+                            <i class="fa-solid fa-clock" style="color:orange"></i>
+                            Pendente
+                        </span>
+                    {% endif %}
+                </td>
+
+                <td style="text-align:center">
+
+                {% if agendamento.client_id == user.id %}
+
+                    {% if agendamento.status_id != 1 %}
+                    <button class="btn small"
+                            title="Editar agendamento"
+                            onclick="openEditModal(
+                                '{{ agendamento.id }}',
+                                '{{ agendamento.hour.strftime('%H:%M') }}',
+                                '{{ agendamento.type_id }}'
+                            )">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+
+                    <form method="POST"
+                          action="{{ url_for('schedulings.edit_scheduling', scheduling_id=agendamento.id) }}"
+                          style="display:inline">
+                        <input type="hidden" name="hour" value="{{ agendamento.hour.strftime('%H:%M') }}">
+                        <input type="hidden" name="type_id" value="{{ agendamento.type_id }}">
+                        <input type="hidden" name="status_id" value="1">
+                        <button class="btn small success btn-confirm"
+                                title="Confirmar agendamento">
+                            <i class="fa-solid fa-check"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <form method="POST"
+                          action="{{ url_for('schedulings.edit_scheduling', scheduling_id=agendamento.id) }}"
+                          style="display:inline">
+                        <input type="hidden" name="hour" value="{{ agendamento.hour.strftime('%H:%M') }}">
+                        <input type="hidden" name="type_id" value="{{ agendamento.type_id }}">
+                        <input type="hidden" name="status_id" value="3">
+                        <button class="btn small danger"
+                                title="Cancelar agendamento">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </form>
+
+                {% else %}
+                    —
+                {% endif %}
+
+                </td>
+
+            {% else %}
+                <td colspan="3" style="color:#999">Livre</td>
+                <td style="text-align:center">
+                    <button class="btn small"
+                            title="Marcar novo horário"
+                            onclick="openScheduleModal('{{ hora }}')">
+                        <i class="fa-solid fa-plus"></i> Marcar
+                    </button>
+                </td>
+            {% endif %}
+        </tr>
+    {% endfor %}
+
+    </tbody>
+</table>
+</div>
+
+{% else %}
+<div class="empty-state" style="text-align:center; padding:40px 0;">
+    <h3>👋 Vamos começar?</h3>
+    <p>Selecione um barbeiro e uma data.</p>
+</div>
+{% endif %}
+
+<div class="modal" id="scheduleModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-calendar-plus"></i> Novo Agendamento</h3>
+            <button onclick="closeModal('scheduleModal')">×</button>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('schedulings.create_client_scheduling') }}">
+
+            <input type="hidden" name="barber_id" value="{{ selected_barber }}">
+            <input type="hidden" name="date"
+                   value="{{ selected_date.strftime('%Y-%m-%d') if selected_date else '' }}">
+            <input type="hidden" name="hour" id="scheduleHour">
+
+            <div class="modal-body">
+                <label>Serviço</label>
+                <select name="type_id" required>
+                    {% for t in types %}
+                        <option value="{{ t.id }}">{{ t.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn secondary"
+                        onclick="closeModal('scheduleModal')">
+                    <i class="fa-solid fa-xmark"></i> Cancelar
+                </button>
+                <button class="btn">
+                    <i class="fa-solid fa-floppy-disk"></i> Salvar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal" id="editScheduleModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3><i class="fa-solid fa-pen-to-square"></i> Editar Agendamento</h3>
+            <button onclick="closeModal('editScheduleModal')">×</button>
+        </div>
+
+        <form method="POST" id="editScheduleForm">
+            <div class="modal-body">
+                <label>Horário</label>
+                <input type="time" name="hour" id="editHour" required>
+
+                <label>Serviço</label>
+                <select name="type_id" id="editType">
+                    {% for t in types %}
+                        <option value="{{ t.id }}">{{ t.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn secondary"
+                        onclick="closeModal('editScheduleModal')">
+                    <i class="fa-solid fa-xmark"></i> Cancelar
+                </button>
+                <button class="btn">
+                    <i class="fa-solid fa-floppy-disk"></i> Salvar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function openScheduleModal(hour) {
+    document.getElementById("scheduleHour").value = hour;
+    document.getElementById("scheduleModal").classList.add("show");
+}
+
+function openEditModal(id, hour, typeId) {
+    const form = document.getElementById("editScheduleForm");
+    form.action = `/schedulings/client/${id}/update`;
+
+    document.getElementById("editHour").value = hour;
+    document.getElementById("editType").value = typeId;
+
+    document.getElementById("editScheduleModal").classList.add("show");
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove("show");
+}
+</script>
+
+{% endblock %}

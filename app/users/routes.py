@@ -7,16 +7,6 @@ users_bp = Blueprint(
     url_prefix="/users"
 )
 
-@users_bp.route("/")
-def index():
-    if "user_id" not in session:
-        return redirect(url_for("auth.login"))
-
-    if session.get("user_type") != "client":
-        abort(403)
-
-    return "Dashboard do Cliente"
-
 @users_bp.route("/barber")
 def barber_dashboard():
     if "user_id" not in session:

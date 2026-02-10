@@ -1,0 +1,286 @@
+body {
+    margin: 0;
+    font-family: "Segoe UI", sans-serif;
+    background: #f6f6f6;
+    color: #333;
+}
+
+.topbar {
+    background: #000;
+    color: #eacc33;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.1;
+}
+
+.logo-text strong {
+    font-size: 16px;
+    color: #fff;
+}
+
+.logo-text span {
+    font-size: 12px;
+    color: #aaa;
+}
+
+.user {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #eacc33;
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.user-dropdown {
+    position: absolute;
+    right: 0;
+    top: 50px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.15);
+    width: 180px;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 100;
+}
+
+.user-dropdown.show {
+    display: flex;
+}
+
+.user-dropdown button,
+.user-dropdown a {
+    padding: 12px 15px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    text-align: left;
+    font-size: 14px;
+    color: #333;
+    text-decoration: none;
+}
+
+.user-dropdown button:hover,
+.user-dropdown a:hover {
+    background: #f2f2f2;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    background: #111;
+    padding: 10px 20px;
+}
+
+.tabs .tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    color: #aaa;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+.tabs .tab i {
+    font-size: 16px;
+}
+
+.tabs .tab:hover {
+    background: #1f1f1f;
+    color: #eacc33;
+}
+
+.tabs .tab.active {
+    background: #eacc33;
+    color: #000;
+}
+
+.tabs .tab.active i {
+    color: #000;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background: #fff;
+    border-radius: 12px;
+    width: 420px;
+    padding: 22px;
+    box-shadow: 0 20px 40px rgba(0,0,0,.25);
+    animation: modalFade .2s ease;
+}
+
+@keyframes modalFade {
+    from {
+        transform: translateY(-10px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #111;
+}
+
+.modal-header button {
+    background: none;
+    border: none;
+    font-size: 26px;
+    cursor: pointer;
+    color: #999;
+    transition: .2s;
+}
+
+.modal-header button:hover {
+    color: #000;
+}
+
+.form-group {
+    margin-bottom: 14px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    transition: .2s;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #eacc33;
+    box-shadow: 0 0 0 2px rgba(234,204,51,.25);
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.btn-cancel {
+    background: #eee;
+    color: #333;
+    border: none;
+    padding: 9px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.btn-cancel:hover {
+    background: #ddd;
+}
+
+.btn-save {
+    background: #eacc33;
+    color: #111;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-save:hover {
+    background: #000;
+}
+
+.footer {
+    margin-top: 40px;
+    padding: 15px 30px;
+    background: #111;
+    color: #aaa;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+}
+
+.footer strong {
+    color: #eacc33;
+}
+
+.footer-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.footer .divider {
+    opacity: 0.5;
+}
+
+.content {
+    min-height: 90vh;
+}

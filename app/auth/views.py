@@ -31,7 +31,7 @@ def login():
         if user.type == "barber":
             return redirect(url_for("users.barber_dashboard"))
 
-        return redirect(url_for("users.index"))
+        return redirect(url_for("schedulings.client_calendar"))
 
     return render_template("login.html")
 
