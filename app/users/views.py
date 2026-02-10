@@ -297,3 +297,16 @@ def edit_profile():
         flash("Erro ao atualizar perfil", "error")
 
     return redirect(redirect_back)
+
+def client_barbers():
+    if session.get("user_type") != "client":
+        abort(403)
+
+    user = User.query.get(session["user_id"])
+    barbers = User.query.filter_by(type="barber").all()
+
+    return render_template(
+        "clients/barbers.html",
+        barbers=barbers,
+        user=user
+    )

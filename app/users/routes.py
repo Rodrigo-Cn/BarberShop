@@ -54,3 +54,8 @@ users_bp.add_url_rule(
     view_func=views.edit_profile,
     methods=["POST"]
 )
+
+users_bp.add_url_rule(
+    "/client/barbers",
+    view_func=views.client_barbers
+)

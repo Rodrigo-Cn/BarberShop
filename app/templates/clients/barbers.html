@@ -1,0 +1,58 @@
+{% extends "clients/base.html" %}
+{% block content %}
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      crossorigin="anonymous" />
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='styles/clients/barbers.css') }}">
+
+<div class="page-header">
+    <div>
+        <h2><i class="fa-solid fa-user-group"></i> Nossos Barbeiros</h2>
+        <span class="subtitle">Conheça a equipe disponível para atendimento</span>
+    </div>
+</div>
+
+{% if barbers %}
+<div class="barbers-grid">
+
+    {% for barber in barbers %}
+    <div class="barber-card">
+
+        <div class="barber-avatar">
+            <i class="fa-solid fa-user-tie"></i>
+        </div>
+
+        <div class="barber-name">
+            {{ barber.name }}
+        </div>
+
+        <div class="barber-role">
+            Barbeiro profissional
+        </div>
+
+        <div class="barber-info">
+            <i class="fa-solid fa-envelope"></i>
+            <span>{{ barber.email }}</span>
+        </div>
+
+        <div class="barber-info">
+            <i class="fa-solid fa-phone"></i>
+            <span>{{ barber.phone or 'Telefone não informado' }}</span>
+        </div>
+
+    </div>
+    {% endfor %}
+
+</div>
+
+{% else %}
+<div class="barbers-empty">
+    <i class="fa-solid fa-user-slash"></i>
+    <p>Nenhum barbeiro disponível no momento</p>
+</div>
+{% endif %}
+
+{% endblock %}

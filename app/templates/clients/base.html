@@ -69,8 +69,8 @@
             <i class="fa-solid fa-scissors"></i>
             <span>Agendamentos</span>
         </a>
-        <a href="{{ url_for('users.admin_barbers') }}"
-           class="tab {% if request.endpoint in ['users.admin_barbers', 'users.admin_dashboard'] %}active{% endif %}">
+        <a href="{{ url_for('users.client_barbers') }}"
+           class="tab {% if request.endpoint in ['users.client_barbers', 'users.client_dashboard'] %}active{% endif %}">
             <i class="fa-solid fa-users"></i>
             <span>Equipe</span>
         </a>

@@ -1,0 +1,79 @@
+.barbers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 28px;
+    margin-top: 30px;
+}
+
+.barber-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 30px 25px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.barber-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+}
+
+.barber-avatar {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #111, #444);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.barber-avatar i {
+    font-size: 38px;
+    color: #fff;
+}
+
+.barber-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 4px;
+}
+
+.barber-role {
+    font-size: 14px;
+    color: #777;
+    margin-bottom: 20px;
+}
+
+.barber-info {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 15px;
+    color: #444;
+    margin-bottom: 10px;
+}
+
+.barber-info i {
+    color: #555;
+}
+
+.barbers-empty {
+    text-align: center;
+    padding: 50px;
+    color: #666;
+}
+
+.barbers-empty i {
+    font-size: 50px;
+    margin-bottom: 12px;
+    color: #aaa;
+}
+
+.content {
+    padding: 20px;
+}
