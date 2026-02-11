@@ -9,6 +9,7 @@ from app import db
 import re
 
 @login_required
+@role_required('admin')
 def admin_dashboard():
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
@@ -26,6 +27,7 @@ def admin_dashboard():
     )
 
 @login_required
+@role_required('admin')
 def admin_barbers():
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
@@ -43,6 +45,7 @@ def admin_barbers():
     )
 
 @login_required
+@role_required('admin')
 def admin_services():
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
@@ -172,13 +175,8 @@ def barber_clients():
     )
 
 @login_required
+@role_required('admin')
 def delete_user(user_id):
-    if "user_id" not in session:
-        return redirect(url_for("auth.login"))
-
-    if session.get("user_type") != "admin":
-        abort(403)
-
     user = User.query.get_or_404(user_id)
 
     if user.type == "admin":
@@ -204,6 +202,7 @@ def delete_user(user_id):
         return redirect(url_for("users.admin_clients"))
     
 @login_required
+@role_required('barber')
 def delete_client(user_id):
     user = User.query.get_or_404(user_id)
 
@@ -222,13 +221,8 @@ def delete_client(user_id):
     return redirect(url_for("users.barber_clients"))
 
 @login_required
+@role_required('admin')
 def edit_barber(barber_id):
-    if "user_id" not in session:
-        return redirect(url_for("auth.login"))
-
-    if session.get("user_type") != "admin":
-        abort(403)
-
     barber = User.query.get_or_404(barber_id)
 
     if barber.type != "barber":
@@ -378,6 +372,7 @@ def edit_profile():
     return redirect(redirect_back)
 
 @login_required
+@role_required('barber')
 def client_barbers():
     if session.get("user_type") != "client":
         abort(403)

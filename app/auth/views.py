@@ -108,6 +108,7 @@ def register():
     return render_template("register.html")
 
 @login_required
+@role_required('admin')
 def register_barber():
     if request.method == "POST":
         username = request.form.get("username", "").strip()

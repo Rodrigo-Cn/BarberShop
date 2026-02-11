@@ -6,6 +6,7 @@ from sqlalchemy import func
 from app import db
 
 @login_required
+@role_required('admin')
 def store_type():
     if session.get("user_type") != "admin":
         abort(403)
@@ -32,6 +33,7 @@ def store_type():
     return redirect(url_for("users.admin_services"))
 
 @login_required
+@role_required('admin')
 def delete_type(id):
     if session.get("user_type") != "admin":
         abort(403)
@@ -51,6 +53,7 @@ def delete_type(id):
     return redirect(url_for("users.admin_services"))
 
 @login_required
+@role_required('admin')
 def edit_type(id):
     if session.get("user_type") != "admin":
         abort(403)
@@ -92,6 +95,7 @@ def edit_type(id):
     return redirect(url_for("users.admin_services"))
 
 @login_required
+@role_required('client')
 def client_calendar():
     user = User.query.get(session["user_id"])
 
@@ -148,6 +152,7 @@ def client_calendar():
     )
 
 @login_required
+@role_required('client')
 def create_client_scheduling():
     user = User.query.get_or_404(session["user_id"])
 
@@ -213,6 +218,7 @@ def create_client_scheduling():
     ))
 
 @login_required
+@role_required('client')
 def edit_scheduling_client(scheduling_id):
     user = User.query.get_or_404(session["user_id"])
     scheduling = Scheduling.query.get_or_404(scheduling_id)
@@ -284,7 +290,6 @@ def edit_scheduling_client(scheduling_id):
         date=scheduling.date
     ))
 
-@login_required
 def has_conflict(barber_id, date, hour, ignore_id=None):
     query = Scheduling.query.filter(
         Scheduling.barber_id == barber_id,
@@ -440,6 +445,7 @@ def dashboard_barber():
     )
 
 @login_required
+@role_required('barber')
 def barber_calendar():
     user = User.query.get(session["user_id"])
 
@@ -496,6 +502,7 @@ def barber_calendar():
     )
 
 @login_required
+@role_required('barber')
 def edit_scheduling_barber(scheduling_id):
     user = User.query.get_or_404(session["user_id"])
     scheduling = Scheduling.query.get_or_404(scheduling_id)
