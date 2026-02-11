@@ -1,4 +1,5 @@
 from flask import request, render_template, redirect, url_for, session, abort, flash
+from app.utils.decorators import login_required, role_required
 from app.users.models import User
 from app.schedulings.models import Type
 from werkzeug.security import generate_password_hash
@@ -7,6 +8,7 @@ from sqlalchemy import or_
 from app import db
 import re
 
+@login_required
 def admin_dashboard():
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
@@ -23,6 +25,7 @@ def admin_dashboard():
         user=user
     )
 
+@login_required
 def admin_barbers():
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
@@ -39,6 +42,7 @@ def admin_barbers():
         user=user
     )
 
+@login_required
 def admin_services():
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
@@ -55,13 +59,12 @@ def admin_services():
         user=user
     )
 
+@login_required
+@role_required("admin")
 def admin_clients():
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
-
-    if session.get("user_type") != "admin":
-        abort(403)
-
+    
     user = User.query.get(session["user_id"])
 
     page = request.args.get("page", 1, type=int)
@@ -112,6 +115,63 @@ def admin_clients():
         user=user
     )
 
+@login_required
+@role_required("barber")
+def barber_clients():
+    if "user_id" not in session:
+        return redirect(url_for("auth.login"))
+    
+    user = User.query.get(session["user_id"])
+
+    page = request.args.get("page", 1, type=int)
+    per_page = 10
+    search = request.args.get("q", "", type=str)
+
+    query = User.query.filter_by(type="client")
+
+    if search:
+        query = query.filter(
+            or_(
+                User.name.ilike(f"%{search}%"),
+                User.email.ilike(f"%{search}%"),
+                User.phone.ilike(f"%{search}%")
+            )
+        )
+
+    pagination_obj = query.order_by(User.name.asc()).paginate(
+        page=page,
+        per_page=per_page,
+        error_out=False
+    )
+
+    clients = pagination_obj.items
+
+    pagination = {
+        "prev": url_for("users.barber_clients", page=page - 1, q=search)
+        if pagination_obj.has_prev else None,
+
+        "next": url_for("users.barber_clients", page=page + 1, q=search)
+        if pagination_obj.has_next else None,
+
+        "pages": []
+    }
+
+    for p in pagination_obj.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2):
+        if p:
+            pagination["pages"].append({
+                "number": p,
+                "url": url_for("users.barber_clients", page=p, q=search),
+                "active": p == page
+            })
+
+    return render_template(
+        "barbers/clients.html",
+        clients=clients,
+        pagination=pagination,
+        user=user
+    )
+
+@login_required
 def delete_user(user_id):
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
@@ -136,7 +196,6 @@ def delete_user(user_id):
             flash("Cliente excluído com sucesso!", "success")
     except Exception as e:
         db.session.rollback()
-        print(e)
         flash("Erro ao excluir o usuário.", "error")
 
     if user_type == "barber":
@@ -144,6 +203,25 @@ def delete_user(user_id):
     else: 
         return redirect(url_for("users.admin_clients"))
     
+@login_required
+def delete_client(user_id):
+    user = User.query.get_or_404(user_id)
+
+    if user.type == "admin" or user.type == "barber":
+        flash("Não é permitido excluir usuários administradores.", "error")
+        return redirect(url_for("users.barber_clients"))
+
+    try:
+        db.session.delete(user)
+        db.session.commit()
+        flash("Cliente excluído com sucesso!", "success")
+    except Exception:
+        db.session.rollback()
+        flash("Erro ao excluir o usuário.", "error")
+
+    return redirect(url_for("users.barber_clients"))
+
+@login_required
 def edit_barber(barber_id):
     if "user_id" not in session:
         return redirect(url_for("auth.login"))
@@ -225,6 +303,7 @@ def edit_barber(barber_id):
 
     return redirect(url_for("users.admin_barbers"))
 
+@login_required
 def edit_profile():
     user = User.query.get_or_404(session["user_id"])
 
@@ -298,6 +377,7 @@ def edit_profile():
 
     return redirect(redirect_back)
 
+@login_required
 def client_barbers():
     if session.get("user_type") != "client":
         abort(403)

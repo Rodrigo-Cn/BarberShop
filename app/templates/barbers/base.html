@@ -2,7 +2,7 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Admin | Barbearia Premium</title>
+    <title>Barbeiro | Barbearia Premium</title>
 
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/administrators/base.css') }}">
@@ -60,16 +60,25 @@
     </header>
 
     <nav class="tabs">
-        <a href="{{ url_for('users.admin_services') }}"
-           class="tab {% if request.endpoint == 'users.admin_services' %}active{% endif %}">
+        <a href="{{ url_for(
+            'schedulings.barber_calendar',
+            date=request.args.get('date')
+        ) }}"
+        class="tab {% if request.endpoint == 'schedulings.barber_calendar' %}active{% endif %}">
             <i class="fa-solid fa-scissors"></i>
-            <span>Atendimentos</span>
+            <span>Agendamentos</span>
         </a>
 
-        <a href="{{ url_for('users.admin_clients') }}"
-           class="tab {% if request.endpoint == 'users.admin_clients' %}active{% endif %}">
+        <a href="{{ url_for('users.barber_clients') }}"
+           class="tab {% if request.endpoint == 'users.barber_clients' %}active{% endif %}">
             <i class="fa-solid fa-address-book"></i>
             <span>Clientes</span>
+        </a>
+
+        <a href="{{ url_for('schedulings.dashboard_barber') }}"
+           class="tab {% if request.endpoint == 'schedulings.dashboard_barber' %}active{% endif %}">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Relatórios</span>
         </a>
     </nav>
 

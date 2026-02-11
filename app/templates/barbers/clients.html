@@ -1,8 +1,8 @@
-{% extends "administrators/base.html" %}
+{% extends "barbers/base.html" %}
 
 {% block content %}
 
-<link rel="stylesheet" href="{{ url_for('static', filename='styles/administrators/index.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='styles/barbers/index.css') }}">
 
 <div class="page-header">
     <div>
@@ -112,7 +112,7 @@ function openDeleteModal(userId, userName) {
     const form = document.getElementById('deleteUserForm');
     const text = document.getElementById('deleteUserText');
 
-    form.action = `/users/${userId}/delete`;
+    form.action = `/users/client/${userId}/delete`;
     text.innerHTML = `Tem certeza que deseja excluir o cliente <strong>${userName}</strong>?`;
 
     openModal('deleteModal');

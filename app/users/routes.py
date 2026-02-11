@@ -7,16 +7,6 @@ users_bp = Blueprint(
     url_prefix="/users"
 )
 
-@users_bp.route("/barber")
-def barber_dashboard():
-    if "user_id" not in session:
-        return redirect(url_for("auth.login"))
-
-    if session.get("user_type") != "barber":
-        abort(403)
-
-    return "Dashboard do Barbeiro"
-
 users_bp.add_url_rule(
     "/admin",
     view_func=views.admin_dashboard
@@ -38,8 +28,19 @@ users_bp.add_url_rule(
 )
 
 users_bp.add_url_rule(
+    "/barber/clients",
+    view_func=views.barber_clients
+)
+
+users_bp.add_url_rule(
     "/<int:user_id>/delete",
     view_func=views.delete_user,
+    methods=["POST"]
+)
+
+users_bp.add_url_rule(
+    "client/<int:user_id>/delete",
+    view_func=views.delete_client,
     methods=["POST"]
 )
 

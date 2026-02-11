@@ -1,10 +1,10 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
+from app.utils.decorators import login_required, role_required
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.database import db
 from app.users.models import User
 from sqlalchemy.exc import IntegrityError
 import re
-
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -29,7 +29,7 @@ def login():
             return redirect(url_for("users.admin_dashboard"))
 
         if user.type == "barber":
-            return redirect(url_for("users.barber_dashboard"))
+            return redirect(url_for("schedulings.barber_calendar"))
 
         return redirect(url_for("schedulings.client_calendar"))
 
@@ -107,6 +107,7 @@ def register():
 
     return render_template("register.html")
 
+@login_required
 def register_barber():
     if request.method == "POST":
         username = request.form.get("username", "").strip()
@@ -179,6 +180,7 @@ def register_barber():
 
     return redirect(url_for("users.admin_dashboard"))
 
+@login_required
 def logout():
     session.clear()
     return redirect(url_for("auth.login"))

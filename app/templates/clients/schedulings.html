@@ -103,7 +103,7 @@
                     </button>
 
                     <form method="POST"
-                          action="{{ url_for('schedulings.edit_scheduling', scheduling_id=agendamento.id) }}"
+                          action="{{ url_for('schedulings.edit_scheduling_client', scheduling_id=agendamento.id) }}"
                           style="display:inline">
                         <input type="hidden" name="hour" value="{{ agendamento.hour.strftime('%H:%M') }}">
                         <input type="hidden" name="type_id" value="{{ agendamento.type_id }}">
@@ -115,17 +115,24 @@
                     </form>
                     {% endif %}
 
-                    <form method="POST"
-                          action="{{ url_for('schedulings.edit_scheduling', scheduling_id=agendamento.id) }}"
-                          style="display:inline">
-                        <input type="hidden" name="hour" value="{{ agendamento.hour.strftime('%H:%M') }}">
-                        <input type="hidden" name="type_id" value="{{ agendamento.type_id }}">
-                        <input type="hidden" name="status_id" value="3">
-                        <button class="btn small danger"
-                                title="Cancelar agendamento">
-                            <i class="fa-solid fa-xmark"></i>
-                        </button>
-                    </form>
+                    {% if agendamento.date >= today %}
+                        <form method="POST"
+                            action="{{ url_for('schedulings.edit_scheduling_client', scheduling_id=agendamento.id) }}"
+                            style="display:inline">
+                            <input type="hidden" name="hour" value="{{ agendamento.hour.strftime('%H:%M') }}">
+                            <input type="hidden" name="type_id" value="{{ agendamento.type_id }}">
+                            <input type="hidden" name="status_id" value="3">
+                            <button class="btn small danger"
+                                    title="Cancelar agendamento">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </form>
+                    {% else %}
+                        <span title="Agendamento finalizado">
+                            <i class="fa-solid fa-lock"></i>
+                            Finalizado
+                        </span>
+                    {% endif %}
 
                 {% else %}
                     —
@@ -151,17 +158,21 @@
 </div>
 
 {% else %}
-<div class="empty-state" style="text-align:center; padding:40px 0;">
-    <h3>👋 Vamos começar?</h3>
-    <p>Selecione um barbeiro e uma data.</p>
-</div>
+    <div class="empty-state">
+        <i class="fa-regular fa-calendar-xmark"></i>
+        <h3>Nenhuma agenda carregada</h3>
+        <p>
+            Para visualizar os horários disponíveis,<br>
+            selecione um <strong>barbeiro</strong> e uma <strong>data</strong>.
+        </p>
+    </div>
 {% endif %}
 
 <div class="modal" id="scheduleModal">
-    <div class="modal-box">
+    <div class="modal-box modern-modal">
         <div class="modal-header">
             <h3><i class="fa-solid fa-calendar-plus"></i> Novo Agendamento</h3>
-            <button onclick="closeModal('scheduleModal')">×</button>
+            <button onclick="closeModal('scheduleModal')" class="close-btn">×</button>
         </div>
 
         <form method="POST"
@@ -174,7 +185,7 @@
 
             <div class="modal-body">
                 <label>Serviço</label>
-                <select name="type_id" required>
+                <select name="type_id" required class="input-modern">
                     {% for t in types %}
                         <option value="{{ t.id }}">{{ t.name }}</option>
                     {% endfor %}
@@ -182,11 +193,13 @@
             </div>
 
             <div class="modal-actions">
-                <button type="button" class="btn secondary"
+                <button type="button"
+                        class="btn secondary modern-btn"
                         onclick="closeModal('scheduleModal')">
                     <i class="fa-solid fa-xmark"></i> Cancelar
                 </button>
-                <button class="btn">
+
+                <button class="btn modern-btn">
                     <i class="fa-solid fa-floppy-disk"></i> Salvar
                 </button>
             </div>
