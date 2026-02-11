@@ -26,3 +26,25 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
 });
+
+function previewPhoto(event) {
+    const img = document.getElementById('previewImg');
+    if (!img || !event.target.files.length) return;
+
+    const fileURL = URL.createObjectURL(event.target.files[0]);
+
+    if (img.tagName === "IMG") {
+        img.src = fileURL;
+    } else {
+        img.innerHTML = "";
+
+        const newImg = document.createElement("img");
+        newImg.src = fileURL;
+        newImg.style.width = "90px";
+        newImg.style.height = "90px";
+        newImg.style.borderRadius = "50%";
+        newImg.style.objectFit = "cover";
+
+        img.appendChild(newImg);
+    }
+}

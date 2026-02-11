@@ -60,3 +60,9 @@ users_bp.add_url_rule(
     "/client/barbers",
     view_func=views.client_barbers
 )
+
+users_bp.add_url_rule(
+    "/upload/image",
+    view_func=views.upload_profile_photo,
+    methods=["POST"]
+)

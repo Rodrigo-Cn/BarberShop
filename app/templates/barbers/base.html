@@ -44,7 +44,13 @@
             <span>{{ user.name }}</span>
 
             <div class="avatar">
-                {{ user.name[:2]|upper }}
+                {% if user.photo %}
+                    <img src="{{ url_for('static', filename='uploads/' + user.photo) }}"
+                        alt="Foto do usuário"
+                        style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+                {% else %}
+                    {{ user.name[:2]|upper }}
+                {% endif %}
             </div>
 
             <div class="user-dropdown" id="userDropdown">
@@ -93,52 +99,80 @@
                 <button onclick="closeProfileModal()">×</button>
             </div>
 
+            <form method="POST"
+                action="{{ url_for('users.upload_profile_photo') }}"
+                enctype="multipart/form-data">
+
+                <div style="text-align:center; margin-bottom:15px;">
+                    {% if user.photo %}
+                        <img id="previewImg"
+                            src="{{ url_for('static', filename='uploads/' + user.photo) }}"
+                            width="90"
+                            height="90"
+                            style="border-radius:50%; object-fit:cover;">
+                    {% else %}
+                        <div id="previewImg"
+                            style="width:90px;height:90px;
+                                    border-radius:50%;
+                                    background:#eee;
+                                    display:flex;
+                                    align-items:center;
+                                    justify-content:center;
+                                    margin:auto;">
+                            <svg width="45" height="45" fill="#777"
+                                viewBox="0 0 24 24">
+                                <path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 
+                                        5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 
+                                        5v3h20v-3c0-3.3-6.7-5-10-5z"/>
+                            </svg>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label>Foto de perfil</label>
+                    <input type="file"
+                        name="photo"
+                        accept="image/*"
+                        onchange="previewPhoto(event)">
+                </div>
+
+                <button type="submit" class="btn">
+                    Atualizar foto
+                </button>
+            </form>
+
+            <hr style="margin:20px 0;">
+
             <form method="POST" action="{{ url_for('users.edit_profile') }}">
                 <div class="form-group">
                     <label>Nome completo</label>
-                    <input type="text"
-                           name="name"
-                           placeholder="Nome do usuário"
-                           value="{{ user.name }}">
+                    <input type="text" name="name" value="{{ user.name }}">
                 </div>
 
                 <div class="form-group">
                     <label>Usuário</label>
-                    <input type="text"
-                           name="username"
-                           placeholder="username"
-                           value="{{ user.username }}">
+                    <input type="text" name="username" value="{{ user.username }}">
                 </div>
 
                 <div class="form-group">
                     <label>Email</label>
-                    <input type="email"
-                           name="email"
-                           placeholder="email@exemplo.com"
-                           value="{{ user.email }}">
+                    <input type="email" name="email" value="{{ user.email }}">
                 </div>
 
                 <div class="form-group">
                     <label>Telefone</label>
-                    <input type="tel"
-                           name="phone"
-                           placeholder="(00) 00000-0000"
-                           value="{{ user.phone }}">
+                    <input type="tel" name="phone" value="{{ user.phone }}">
                 </div>
 
                 <div class="form-group">
                     <label>CPF</label>
-                    <input type="text"
-                           name="cpf"
-                           placeholder="000.000.000-00"
-                           value="{{ user.cpf }}">
+                    <input type="text" name="cpf" value="{{ user.cpf }}">
                 </div>
 
                 <div class="form-group">
                     <label>Nova senha</label>
-                    <input type="password"
-                           name="password"
-                           placeholder="••••••••">
+                    <input type="password" name="password">
                 </div>
 
                 <div class="modal-actions">

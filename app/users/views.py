@@ -1,5 +1,6 @@
-from flask import request, render_template, redirect, url_for, session, abort, flash
+from flask import request, render_template, redirect, url_for, session, abort, flash, current_app
 from app.utils.decorators import login_required, role_required
+from werkzeug.utils import secure_filename
 from app.users.models import User
 from app.schedulings.models import Type
 from werkzeug.security import generate_password_hash
@@ -7,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy import or_
 from app import db
 import re
+import os
 
 @login_required
 @role_required('admin')
@@ -382,3 +384,44 @@ def client_barbers():
         barbers=barbers,
         user=user
     )
+
+@login_required
+def upload_profile_photo():
+    user = User.query.get_or_404(session["user_id"])
+
+    if "photo" not in request.files:
+        flash("Nenhuma imagem enviada.", "error")
+        return redirect(request.referrer)
+
+    file = request.files["photo"]
+
+    if file.filename == "":
+        flash("Selecione uma imagem.", "error")
+        return redirect(request.referrer)
+
+    allowed = {"png", "jpg", "jpeg", "webp"}
+    ext = file.filename.rsplit(".", 1)[-1].lower()
+
+    if ext not in allowed:
+        flash("Formato inválido.", "error")
+        return redirect(request.referrer)
+
+    try:
+        filename = secure_filename(f"user_{user.id}.{ext}")
+        upload_folder = current_app.config["UPLOAD_FOLDER"]
+
+        os.makedirs(upload_folder, exist_ok=True)
+
+        filepath = os.path.join(upload_folder, filename)
+        file.save(filepath)
+
+        user.photo = f"profiles/{filename}"
+        db.session.commit()
+
+        flash("Foto atualizada com sucesso!", "success")
+
+    except Exception:
+        db.session.rollback()
+        flash("Erro ao enviar foto.", "error")
+
+    return redirect(request.referrer)

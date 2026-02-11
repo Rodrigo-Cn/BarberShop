@@ -3,7 +3,6 @@
 {% block content %}
 
 <link rel="stylesheet" href="{{ url_for('static', filename='styles/administrators/index.css') }}">
-
 <script src="{{ url_for('static', filename='javascript/administrators/clients.js') }}"></script>
 
 <div class="page-header">
@@ -26,24 +25,77 @@
     <table class="table">
         <thead>
             <tr>
-                <th>Nome</th>
+                <th>Cliente</th>
                 <th>Email</th>
                 <th>Telefone</th>
-                <th style="text-align:center">Ações</th>
+                <th class="text-center">Ações</th>
             </tr>
         </thead>
+
         <tbody>
             {% for client in clients %}
             <tr>
-                <td><strong>{{ client.name }}</strong></td>
-                <td>{{ client.email }}</td>
-                <td>{{ client.phone or '-' }}</td>
-                <td class="actions">
-                    <button class="icon-btn delete"
-                            onclick="openDeleteModal({{ client.id }}, '{{ client.name }}')"
-                            title="Excluir">
-                        <i class="fa-solid fa-trash"></i>
-                    </button>
+                <td style="vertical-align:middle;">
+                    <div style="
+                        display:flex;
+                        flex-direction:column;
+                        align-items:center;
+                        justify-content:center;
+                        gap:6px;
+                        text-align:center;
+                    ">
+                        {% if client.photo %}
+                        <img src="{{ url_for('static', filename='uploads/' + client.photo) }}"
+                             alt="{{ client.name }}"
+                             style="
+                                width:50px;
+                                height:50px;
+                                border-radius:50%;
+                                object-fit:cover;
+                                border:2px solid #eee;
+                             ">
+                        {% else %}
+                        <div style="
+                            width:50px;
+                            height:50px;
+                            border-radius:50%;
+                            background:#eacc33;
+                            color:#000;
+                            display:flex;
+                            align-items:center;
+                            justify-content:center;
+                            font-weight:bold;
+                        ">
+                            {{ client.name[:2]|upper }}
+                        </div>
+                        {% endif %}
+
+                        <strong>{{ client.name }}</strong>
+                    </div>
+                </td>
+
+                <td style="vertical-align:middle;">
+                    {{ client.email }}
+                </td>
+
+                <td style="vertical-align:middle;">
+                    {{ client.phone or '-' }}
+                </td>
+
+                <td style="vertical-align:middle;text-align:center;">
+                    <div style="
+                        display:flex;
+                        justify-content:center;
+                        align-items:center;
+                        width:100%;
+                    ">
+                        <button
+                            class="icon-btn delete"
+                            title="Excluir"
+                            onclick="openDeleteModal({{ client.id }}, '{{ client.name }}')">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
                 </td>
             </tr>
             {% endfor %}
@@ -93,6 +145,7 @@
                         onclick="closeModal('deleteModal')">
                     Cancelar
                 </button>
+
                 <button type="submit" class="btn danger">
                     Excluir
                 </button>
@@ -100,4 +153,5 @@
         </form>
     </div>
 </div>
+
 {% endblock %}

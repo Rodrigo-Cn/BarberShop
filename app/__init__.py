@@ -1,5 +1,9 @@
 from flask import Flask
 from .database import db
+from flask_migrate import Migrate
+import os
+
+migrate = Migrate()
 
 def create_app():
     app = Flask(
@@ -12,7 +16,14 @@ def create_app():
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///barbershop.db'
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
+    app.config["UPLOAD_FOLDER"] = os.path.join(
+        app.static_folder,
+        "uploads/profiles"
+    )
+    app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024  # 2MB
+
     db.init_app(app)
+    migrate.init_app(app, db)
 
     from . import models
     from .auth.routes import auth_bp

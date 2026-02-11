@@ -11,3 +11,4 @@ class User(db.Model):
     phone = db.Column(db.String(20))
     cpf = db.Column(db.String(14), unique=True)
     type = db.Column(db.String(20))
+    photo = db.Column(db.String(255), nullable=True)

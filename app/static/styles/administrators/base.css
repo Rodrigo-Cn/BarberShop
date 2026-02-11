@@ -5,6 +5,10 @@ body {
     color: #333;
 }
 
+html, body {
+    overflow-x: hidden;
+}
+
 .topbar {
     background: #000;
     color: #eacc33;
@@ -102,6 +106,7 @@ body {
     gap: 10px;
     background: #111;
     padding: 10px 20px;
+    flex-wrap: wrap;
 }
 
 .tabs .tab {
@@ -138,9 +143,14 @@ body {
     position: fixed;
     inset: 0;
     background: rgba(0,0,0,.65);
+
     display: none;
     align-items: center;
     justify-content: center;
+
+    padding: 15px;
+    backdrop-filter: blur(3px);
+
     z-index: 200;
 }
 
@@ -151,7 +161,13 @@ body {
 .modal-content {
     background: #fff;
     border-radius: 12px;
-    width: 420px;
+
+    width: 100%;
+    max-width: 420px;
+
+    max-height: 95vh;
+    overflow-y: auto;
+
     padding: 22px;
     box-shadow: 0 20px 40px rgba(0,0,0,.25);
     animation: modalFade .2s ease;
@@ -167,7 +183,6 @@ body {
         opacity: 1;
     }
 }
-
 .modal-header {
     display: flex;
     justify-content: space-between;
@@ -193,7 +208,6 @@ body {
 .modal-header button:hover {
     color: #000;
 }
-
 .form-group {
     margin-bottom: 14px;
 }
@@ -283,4 +297,19 @@ body {
 
 .content {
     min-height: 90vh;
+}
+
+@media (max-width: 500px) {
+    .modal-content {
+        border-radius: 10px;
+        padding: 18px;
+    }
+
+    .topbar {
+        padding: 12px 18px;
+    }
+
+    .tabs {
+        padding: 8px 12px;
+    }
 }
