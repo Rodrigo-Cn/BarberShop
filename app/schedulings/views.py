@@ -12,8 +12,12 @@ def store_type():
         abort(403)
 
     try:
-        time_str = request.form["time"] 
+        time_str = request.form["time"]
         time_obj = datetime.strptime(time_str, "%H:%M").time()
+
+        if time_obj > time(4, 0):
+            flash("O tempo máximo do serviço é 4 horas.", "error")
+            return redirect(url_for("users.admin_services"))
 
         new_type = Type(
             name=request.form["name"],
@@ -55,9 +59,6 @@ def delete_type(id):
 @login_required
 @role_required('admin')
 def edit_type(id):
-    if session.get("user_type") != "admin":
-        abort(403)
-
     service_type = Type.query.get_or_404(id)
 
     try:
@@ -77,6 +78,11 @@ def edit_type(id):
 
         try:
             time_obj = datetime.strptime(time_str, "%H:%M").time()
+
+            if time_obj.hour > 4 or (time_obj.hour == 4 and time_obj.minute > 0):
+                flash("O tempo máximo permitido é 4 horas.", "error")
+                return redirect(url_for("users.admin_services"))
+
         except ValueError:
             flash("Formato de tempo inválido. Use HH:MM.", "error")
             return redirect(url_for("users.admin_services"))

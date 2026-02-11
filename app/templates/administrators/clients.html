@@ -4,6 +4,8 @@
 
 <link rel="stylesheet" href="{{ url_for('static', filename='styles/administrators/index.css') }}">
 
+<script src="{{ url_for('static', filename='javascript/administrators/clients.js') }}"></script>
+
 <div class="page-header">
     <div>
         <h2>Clientes</h2>
@@ -98,25 +100,4 @@
         </form>
     </div>
 </div>
-
-<script>
-function openModal(id) {
-    document.getElementById(id).classList.add('show');
-}
-
-function closeModal(id) {
-    document.getElementById(id).classList.remove('show');
-}
-
-function openDeleteModal(userId, userName) {
-    const form = document.getElementById('deleteUserForm');
-    const text = document.getElementById('deleteUserText');
-
-    form.action = `/users/${userId}/delete`;
-    text.innerHTML = `Tem certeza que deseja excluir o cliente <strong>${userName}</strong>?`;
-
-    openModal('deleteModal');
-}
-</script>
-
 {% endblock %}

@@ -372,11 +372,8 @@ def edit_profile():
     return redirect(redirect_back)
 
 @login_required
-@role_required('barber')
+@role_required('client')
 def client_barbers():
-    if session.get("user_type") != "client":
-        abort(403)
-
     user = User.query.get(session["user_id"])
     barbers = User.query.filter_by(type="barber").all()
 

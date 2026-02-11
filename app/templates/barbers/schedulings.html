@@ -8,6 +8,8 @@
 <link rel="stylesheet"
       href="{{ url_for('static', filename='styles/barbers/index.css') }}">
 
+<script src="{{ url_for('static', filename='javascript/barbers/schedulings.js') }}"></script>
+
 <div class="page-header">
     <div>
         <h2><i class="fa-regular fa-calendar-days"></i> Agenda</h2>
@@ -83,7 +85,7 @@
                             <input type="hidden" name="client_id"
                                    value="{{ agendamento.client_id }}">
                             <input type="hidden" name="status_id" value="1">
-                            <button class="btn small success">
+                            <button class="btn small success btn-confirm">
                                 <i class="fa-solid fa-check"></i>
                             </button>
                         </form>
@@ -218,28 +220,4 @@
         </form>
     </div>
 </div>
-
-<script>
-function openEditModal(id, hour, typeId, clientId) {
-    const form = document.getElementById("editScheduleForm");
-    const baseUrl = form.dataset.baseUrl.replace("/0/", `/${id}/`);
-
-    form.action = baseUrl;
-    document.getElementById("editHour").value = hour;
-    document.getElementById("editType").value = typeId;
-    document.getElementById("editClientId").value = clientId;
-
-    document.getElementById("editScheduleModal").classList.add("show");
-}
-create_barber_scheduling
-function openScheduleModal(hour) {
-    document.getElementById("scheduleHour").value = hour;
-    document.getElementById("scheduleModal").classList.add("show");
-}
-
-function closeModal(id) {
-    document.getElementById(id).classList.remove("show");
-}
-</script>
-
 {% endblock %}

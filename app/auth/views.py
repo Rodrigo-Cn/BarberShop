@@ -9,12 +9,24 @@ import re
 auth_bp = Blueprint("auth", __name__)
 
 def login():
+    if "user_id" in session:
+        user_type = session.get("user_type")
+
+        if user_type == "admin":
+            return redirect(url_for("users.admin_dashboard"))
+
+        if user_type == "barber":
+            return redirect(url_for("schedulings.barber_calendar"))
+
+        return redirect(url_for("schedulings.client_calendar"))
+
     if request.method == "POST":
         login_value = request.form["username"]
         password = request.form["password"]
 
         user = User.query.filter(
-            (User.username == login_value) | (User.email == login_value)
+            (User.username == login_value) |
+            (User.email == login_value)
         ).first()
 
         if not user or not check_password_hash(user.password, password):
