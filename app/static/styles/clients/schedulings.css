@@ -1,0 +1,29 @@
+.filters {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.text-muted {
+    color: #999;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.service-time {
+    color: #888;
+}
+
+.status-confirmed {
+    color: green;
+}
+
+.status-pending {
+    color: orange;
+}

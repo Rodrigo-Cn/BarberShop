@@ -235,3 +235,103 @@
 *, *::before, *::after {
     box-sizing: border-box;
 }
+
+.barber-cell {
+    vertical-align: middle;
+    text-align: center;
+}
+
+.middle-cell {
+    vertical-align: middle;
+}
+
+.actions-cell {
+    vertical-align: middle;
+    text-align: center;
+}
+
+.barber-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.barber-name {
+    font-weight: 600;
+}
+
+.avatar-barber-admin {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #eee;
+}
+
+.avatar-placeholder {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #eacc33;
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    text-transform: uppercase;
+}
+
+.actions-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+}
+
+.icon-btn.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.table-middle {
+    vertical-align: middle;
+}
+
+.client-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.client-avatar-img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #eee;
+}
+
+.client-avatar-placeholder {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: #eacc33;
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.actions-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}

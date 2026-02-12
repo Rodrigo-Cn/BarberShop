@@ -54,18 +54,6 @@ html, body {
     cursor: pointer;
 }
 
-.avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: #eacc33;
-    color: #000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-}
-
 .user-dropdown {
     position: absolute;
     right: 0;
@@ -312,4 +300,48 @@ html, body {
     .tabs {
         padding: 8px 12px;
     }
+}
+
+.avatar-img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-preview-container {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.profile-preview-img {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.profile-preview-placeholder {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: auto;
+}
+
+.modal-divider {
+    margin: 20px 0;
+}
+
+.avatar {
+    width: 35px; 
+    height: 35px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }

@@ -8,6 +8,9 @@
 <link rel="stylesheet"
       href="{{ url_for('static', filename='styles/barbers/index.css') }}">
 
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='styles/barbers/schedulings.css') }}">
+
 <script src="{{ url_for('static', filename='javascript/barbers/schedulings.js') }}"></script>
 
 <div class="page-header">
@@ -17,7 +20,7 @@
     </div>
 </div>
 
-<form method="GET" class="filters" style="display:flex; gap:10px; margin-bottom:20px;">
+<form method="GET" class="filters">
     <input type="date" name="date"
            value="{{ selected_date.strftime('%Y-%m-%d') if selected_date else '' }}">
     <button class="btn">
@@ -33,7 +36,7 @@
             <th>Cliente</th>
             <th>Serviço</th>
             <th>Status</th>
-            <th style="text-align:center">Ação</th>
+            <th class="text-center">Ação</th>
         </tr>
     </thead>
     <tbody>
@@ -51,7 +54,7 @@
 
                 <td>
                     {{ agendamento.type.name }}
-                    <small style="color:#888">
+                    <small class="service-time">
                         ({{ agendamento.hour.strftime("%H:%M") }}
                         → {{ agendamento.end_time_str }})
                     </small>
@@ -59,13 +62,13 @@
 
                 <td>
                     {% if agendamento.status_id == 1 %}
-                        <i class="fa-solid fa-circle-check" style="color:green"></i> Confirmado
+                        <i class="fa-solid fa-circle-check status-confirmed"></i> Confirmado
                     {% elif agendamento.status_id == 2 %}
-                        <i class="fa-solid fa-clock" style="color:orange"></i> Pendente
+                        <i class="fa-solid fa-clock status-pending"></i> Pendente
                     {% endif %}
                 </td>
 
-                <td style="text-align:center">
+                <td class="text-center">
 
                     {% if agendamento.status_id != 1 %}
                         <button class="btn small"
@@ -81,7 +84,7 @@
                         <form method="POST"
                               action="{{ url_for('schedulings.edit_scheduling_barber',
                               scheduling_id=agendamento.id) }}"
-                              style="display:inline">
+                              class="inline-form">
                             <input type="hidden" name="client_id"
                                    value="{{ agendamento.client_id }}">
                             <input type="hidden" name="status_id" value="1">
@@ -95,7 +98,7 @@
                         <form method="POST"
                               action="{{ url_for('schedulings.edit_scheduling_barber',
                               scheduling_id=agendamento.id) }}"
-                              style="display:inline">
+                              class="inline-form">
                             <input type="hidden" name="client_id"
                                    value="{{ agendamento.client_id }}">
                             <input type="hidden" name="status_id" value="3">
@@ -104,13 +107,15 @@
                             </button>
                         </form>
                     {% else %}
-                        <span><i class="fa-solid fa-lock"></i> Finalizado</span>
+                        <span class="finished-label">
+                            <i class="fa-solid fa-lock"></i> Finalizado
+                        </span>
                     {% endif %}
                 </td>
 
             {% else %}
-                <td colspan="3" style="color:#999">Livre</td>
-                <td style="text-align:center">
+                <td colspan="3" class="free-slot">Livre</td>
+                <td class="text-center">
                     <button class="btn small"
                             onclick="openScheduleModal('{{ hora }}')">
                         <i class="fa-solid fa-plus"></i> Marcar

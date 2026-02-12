@@ -6,11 +6,10 @@
 
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='styles/administrators/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/flash.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     <script src="{{ url_for('static', filename='javascript/base.js') }}"></script>
-
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles/flash.css') }}">
     <script src="{{ url_for('static', filename='javascript/flash.js') }}"></script>
 </head>
 <body>
@@ -46,8 +45,8 @@
             <div class="avatar">
                 {% if user.photo %}
                     <img src="{{ url_for('static', filename='uploads/' + user.photo) }}"
-                        alt="Foto do usuário"
-                        style="width:100%; height:100%; border-radius:50%; object-fit:cover;">
+                         alt="Foto do usuário"
+                         class="avatar-img">
                 {% else %}
                     {{ user.name[:2]|upper }}
                 {% endif %}
@@ -66,11 +65,8 @@
     </header>
 
     <nav class="tabs">
-        <a href="{{ url_for(
-            'schedulings.barber_calendar',
-            date=request.args.get('date')
-        ) }}"
-        class="tab {% if request.endpoint == 'schedulings.barber_calendar' %}active{% endif %}">
+        <a href="{{ url_for('schedulings.barber_calendar', date=request.args.get('date')) }}"
+           class="tab {% if request.endpoint == 'schedulings.barber_calendar' %}active{% endif %}">
             <i class="fa-solid fa-scissors"></i>
             <span>Agendamentos</span>
         </a>
@@ -100,30 +96,20 @@
             </div>
 
             <form method="POST"
-                action="{{ url_for('users.upload_profile_photo') }}"
-                enctype="multipart/form-data">
+                  action="{{ url_for('users.upload_profile_photo') }}"
+                  enctype="multipart/form-data">
 
-                <div style="text-align:center; margin-bottom:15px;">
+                <div class="profile-preview-container">
                     {% if user.photo %}
                         <img id="previewImg"
-                            src="{{ url_for('static', filename='uploads/' + user.photo) }}"
-                            width="90"
-                            height="90"
-                            style="border-radius:50%; object-fit:cover;">
+                             src="{{ url_for('static', filename='uploads/' + user.photo) }}"
+                             class="profile-preview-img">
                     {% else %}
-                        <div id="previewImg"
-                            style="width:90px;height:90px;
-                                    border-radius:50%;
-                                    background:#eee;
-                                    display:flex;
-                                    align-items:center;
-                                    justify-content:center;
-                                    margin:auto;">
-                            <svg width="45" height="45" fill="#777"
-                                viewBox="0 0 24 24">
+                        <div id="previewImg" class="profile-preview-placeholder">
+                            <svg width="45" height="45" fill="#777" viewBox="0 0 24 24">
                                 <path d="M12 12c2.7 0 5-2.3 5-5s-2.3-5-5-5-5 2.3-5 
-                                        5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 
-                                        5v3h20v-3c0-3.3-6.7-5-10-5z"/>
+                                         5 2.3 5 5 5zm0 2c-3.3 0-10 1.7-10 
+                                         5v3h20v-3c0-3.3-6.7-5-10-5z"/>
                             </svg>
                         </div>
                     {% endif %}
@@ -132,9 +118,9 @@
                 <div class="form-group">
                     <label>Foto de perfil</label>
                     <input type="file"
-                        name="photo"
-                        accept="image/*"
-                        onchange="previewPhoto(event)">
+                           name="photo"
+                           accept="image/*"
+                           onchange="previewPhoto(event)">
                 </div>
 
                 <button type="submit" class="btn">
@@ -142,7 +128,7 @@
                 </button>
             </form>
 
-            <hr style="margin:20px 0;">
+            <hr class="modal-divider">
 
             <form method="POST" action="{{ url_for('users.edit_profile') }}">
                 <div class="form-group">

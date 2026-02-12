@@ -35,37 +35,14 @@
         <tbody>
             {% for client in clients %}
             <tr>
-                <td style="vertical-align:middle;">
-                    <div style="
-                        display:flex;
-                        flex-direction:column;
-                        align-items:center;
-                        justify-content:center;
-                        gap:6px;
-                        text-align:center;
-                    ">
+                <td class="table-middle">
+                    <div class="client-info">
                         {% if client.photo %}
                         <img src="{{ url_for('static', filename='uploads/' + client.photo) }}"
                              alt="{{ client.name }}"
-                             style="
-                                width:50px;
-                                height:50px;
-                                border-radius:50%;
-                                object-fit:cover;
-                                border:2px solid #eee;
-                             ">
+                             class="client-avatar-img">
                         {% else %}
-                        <div style="
-                            width:50px;
-                            height:50px;
-                            border-radius:50%;
-                            background:#eacc33;
-                            color:#000;
-                            display:flex;
-                            align-items:center;
-                            justify-content:center;
-                            font-weight:bold;
-                        ">
+                        <div class="client-avatar-placeholder">
                             {{ client.name[:2]|upper }}
                         </div>
                         {% endif %}
@@ -74,21 +51,16 @@
                     </div>
                 </td>
 
-                <td style="vertical-align:middle;">
+                <td class="table-middle">
                     {{ client.email }}
                 </td>
 
-                <td style="vertical-align:middle;">
+                <td class="table-middle">
                     {{ client.phone or '-' }}
                 </td>
 
-                <td style="vertical-align:middle;text-align:center;">
-                    <div style="
-                        display:flex;
-                        justify-content:center;
-                        align-items:center;
-                        width:100%;
-                    ">
+                <td class="table-middle text-center">
+                    <div class="actions-center">
                         <button
                             class="icon-btn delete"
                             title="Excluir"

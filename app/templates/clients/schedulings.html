@@ -9,6 +9,9 @@
 
 <link rel="stylesheet" href="{{ url_for('static', filename='styles/clients/index.css') }}">
 
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='styles/clients/schedulings.css') }}">
+
 <script src="{{ url_for('static', filename='javascript/clients/schedulings.js') }}"></script>
 
 <div class="page-header">
@@ -20,8 +23,7 @@
 
 <form method="GET"
       action="{{ url_for('schedulings.client_calendar') }}"
-      class="filters"
-      style="display:flex; gap:10px; margin-bottom:20px;">
+      class="filters">
 
     <select name="barber" required>
         <option disabled value="">Selecione o barbeiro</option>
@@ -52,7 +54,7 @@
             <th>Cliente</th>
             <th>Serviço</th>
             <th>Status</th>
-            <th style="text-align:center">Ação</th>
+            <th class="text-center">Ação</th>
         </tr>
     </thead>
     <tbody>
@@ -70,7 +72,7 @@
 
                 <td>
                     {{ agendamento.type.name }}
-                    <small style="color:#888">
+                    <small class="service-time">
                         ({{ agendamento.hour.strftime("%H:%M") }} → {{ agendamento.end_time_str }})
                     </small>
                 </td>
@@ -78,18 +80,18 @@
                 <td>
                     {% if agendamento.status_id == 1 %}
                         <span title="Agendamento confirmado">
-                            <i class="fa-solid fa-circle-check" style="color:green"></i>
+                            <i class="fa-solid fa-circle-check status-confirmed"></i>
                             Confirmado
                         </span>
                     {% elif agendamento.status_id == 2 %}
                         <span title="Aguardando confirmação">
-                            <i class="fa-solid fa-clock" style="color:orange"></i>
+                            <i class="fa-solid fa-clock status-pending"></i>
                             Pendente
                         </span>
                     {% endif %}
                 </td>
 
-                <td style="text-align:center">
+                <td class="text-center">
 
                 {% if agendamento.client_id == user.id %}
 
@@ -106,7 +108,7 @@
 
                     <form method="POST"
                           action="{{ url_for('schedulings.edit_scheduling_client', scheduling_id=agendamento.id) }}"
-                          style="display:inline">
+                          class="inline-form">
                         <input type="hidden" name="hour" value="{{ agendamento.hour.strftime('%H:%M') }}">
                         <input type="hidden" name="type_id" value="{{ agendamento.type_id }}">
                         <input type="hidden" name="status_id" value="1">
@@ -119,8 +121,8 @@
 
                     {% if agendamento.date >= today %}
                         <form method="POST"
-                            action="{{ url_for('schedulings.edit_scheduling_client', scheduling_id=agendamento.id) }}"
-                            style="display:inline">
+                              action="{{ url_for('schedulings.edit_scheduling_client', scheduling_id=agendamento.id) }}"
+                              class="inline-form">
                             <input type="hidden" name="hour" value="{{ agendamento.hour.strftime('%H:%M') }}">
                             <input type="hidden" name="type_id" value="{{ agendamento.type_id }}">
                             <input type="hidden" name="status_id" value="3">
@@ -143,8 +145,8 @@
                 </td>
 
             {% else %}
-                <td colspan="3" style="color:#999">Livre</td>
-                <td style="text-align:center">
+                <td colspan="3" class="text-muted">Livre</td>
+                <td class="text-center">
                     <button class="btn small"
                             title="Marcar novo horário"
                             onclick="openScheduleModal('{{ hora }}')">

@@ -31,27 +31,27 @@
         <tbody>
             {% for barber in barbers %}
             <tr>
-
-                <td style="vertical-align:middle;text-align:center;">
-                    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
+                <td class="barber-cell">
+                    <div class="barber-info">
                         {% if barber.photo %}
-                        <img src="{{ url_for('static', filename='uploads/' + barber.photo) }}"
-                             alt="{{ barber.name }}"
-                             style="width:50px;height:50px;border-radius:50%;object-fit:cover;border:2px solid #eee;">
+                        <img
+                            src="{{ url_for('static', filename='uploads/' ~ barber.photo) }}"
+                            alt="{{ barber.name }}"
+                            class="avatar-barber-admin">
                         {% else %}
-                        <div style="width:50px;height:50px;border-radius:50%;background:#eacc33;color:#000;display:flex;align-items:center;justify-content:center;font-weight:bold;">
+                        <div class="avatar-placeholder">
                             {{ barber.name[:2]|upper }}
                         </div>
                         {% endif %}
-                        <strong>{{ barber.name }}</strong>
+                        <strong class="barber-name">{{ barber.name }}</strong>
                     </div>
                 </td>
 
-                <td style="vertical-align:middle;">{{ barber.email }}</td>
-                <td style="vertical-align:middle;">{{ barber.phone or '-' }}</td>
+                <td class="middle-cell">{{ barber.email }}</td>
+                <td class="middle-cell">{{ barber.phone or '-' }}</td>
 
-                <td style="vertical-align:middle;text-align:center;">
-                    <div style="display:flex;justify-content:center;align-items:center;gap:8px;height:100%;">
+                <td class="actions-cell">
+                    <div class="actions-wrapper">
                         <button
                             type="button"
                             class="icon-btn edit"
@@ -76,15 +76,12 @@
                             <i class="fa-solid fa-trash"></i>
                         </button>
                         {% else %}
-                        <button
-                            class="icon-btn delete disabled"
-                            disabled>
+                        <button class="icon-btn delete disabled" disabled>
                             <i class="fa-solid fa-lock"></i>
                         </button>
                         {% endif %}
                     </div>
                 </td>
-
             </tr>
             {% endfor %}
         </tbody>
